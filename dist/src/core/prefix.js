@@ -6,6 +6,7 @@ import { logger } from './logger.js';
 import { card } from '../ui/cv2.js';
 import { emo } from '../ui/emoji.js';
 import { Colors } from '../ui/theme.js';
+/** Errors and hints are noise in a busy channel, so they clean themselves up. */ export const NOTICE_TTL_MS = 10_000;
 const OPTION = {
     SUB_COMMAND: 1,
     SUB_COMMAND_GROUP: 2,
@@ -336,6 +337,12 @@ async function resolveOne(option, raw, message) {
         await this.sent?.delete().catch(()=>null);
         this.sent = null;
     }
+    /** Removes the reply later; used for errors so a spam of typos does not pile up. */ deleteAfter(ms = NOTICE_TTL_MS) {
+        if (this.sent) deleteLater(this.sent, ms);
+    }
+}
+function deleteLater(message, ms = NOTICE_TTL_MS) {
+    setTimeout(()=>void message.delete().catch(()=>null), ms).unref?.();
 }
 function notice(locale, body, color = Colors.error) {
     return card({
@@ -354,9 +361,10 @@ function notice(locale, body, color = Colors.error) {
     const remaining = client.cooldowns.hit(message.author.id, command.data.name, cooldown);
     if (remaining > 0) {
         if (message.channel.isSendable()) {
-            await message.channel.send(notice(locale, t(locale, 'common.error.cooldown', {
+            const sent = await message.channel.send(notice(locale, t(locale, 'common.error.cooldown', {
                 seconds: remaining
             }), Colors.mod));
+            deleteLater(sent);
         }
         return;
     }
@@ -368,7 +376,8 @@ function notice(locale, body, color = Colors.error) {
         if (err instanceof UserError) {
             client.cooldowns.clear(message.author.id, command.data.name);
             if (message.channel.isSendable()) {
-                await message.channel.send(notice(locale, t(locale, err.localeKey, err.vars)));
+                const sent = await message.channel.send(notice(locale, t(locale, err.localeKey, err.vars)));
+                deleteLater(sent);
             }
             return;
         }
@@ -381,6 +390,7 @@ function notice(locale, body, color = Colors.error) {
         if (err instanceof UserError) {
             client.cooldowns.clear(message.author.id, command.data.name);
             await interaction.editReply(notice(locale, t(locale, err.localeKey, err.vars)));
+            interaction.deleteAfter();
             return;
         }
         logger.error({
@@ -391,5 +401,6 @@ function notice(locale, body, color = Colors.error) {
             prefix
         }, 'prefix command failed');
         await interaction.editReply(notice(locale, t(locale, 'common.error.generic')));
+        interaction.deleteAfter();
     }
 }

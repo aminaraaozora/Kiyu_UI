@@ -9,6 +9,9 @@ import { card } from '../ui/cv2.js';
 import { emo } from '../ui/emoji.js';
 import { Colors } from '../ui/theme.js';
 
+/** Errors and hints are noise in a busy channel, so they clean themselves up. */
+export const NOTICE_TTL_MS = 10_000;
+
 const OPTION = {
   SUB_COMMAND: 1,
   SUB_COMMAND_GROUP: 2,
@@ -353,6 +356,15 @@ export class PrefixInteraction {
     await this.sent?.delete().catch(() => null);
     this.sent = null;
   }
+
+  /** Removes the reply later; used for errors so a spam of typos does not pile up. */
+  deleteAfter(ms = NOTICE_TTL_MS): void {
+    if (this.sent) deleteLater(this.sent, ms);
+  }
+}
+
+function deleteLater(message: { delete(): Promise<unknown> }, ms = NOTICE_TTL_MS): void {
+  setTimeout(() => void message.delete().catch(() => null), ms).unref?.();
 }
 
 function notice(locale: Locale, body: string, color: number = Colors.error): Payload {
@@ -382,7 +394,10 @@ export async function runPrefixCommand(message: Message<true>, ctx: PrefixContex
   const remaining = client.cooldowns.hit(message.author.id, command.data.name, cooldown);
   if (remaining > 0) {
     if (message.channel.isSendable()) {
-      await message.channel.send(notice(locale, t(locale, 'common.error.cooldown', { seconds: remaining }), Colors.mod) as never);
+      const sent = await message.channel.send(
+        notice(locale, t(locale, 'common.error.cooldown', { seconds: remaining }), Colors.mod) as never,
+      );
+      deleteLater(sent);
     }
     return;
   }
@@ -395,7 +410,8 @@ export async function runPrefixCommand(message: Message<true>, ctx: PrefixContex
     if (err instanceof UserError) {
       client.cooldowns.clear(message.author.id, command.data.name);
       if (message.channel.isSendable()) {
-        await message.channel.send(notice(locale, t(locale, err.localeKey, err.vars)) as never);
+        const sent = await message.channel.send(notice(locale, t(locale, err.localeKey, err.vars)) as never);
+        deleteLater(sent);
       }
       return;
     }
@@ -409,6 +425,7 @@ export async function runPrefixCommand(message: Message<true>, ctx: PrefixContex
     if (err instanceof UserError) {
       client.cooldowns.clear(message.author.id, command.data.name);
       await interaction.editReply(notice(locale, t(locale, err.localeKey, err.vars)));
+      interaction.deleteAfter();
       return;
     }
     logger.error(
@@ -416,5 +433,6 @@ export async function runPrefixCommand(message: Message<true>, ctx: PrefixContex
       'prefix command failed',
     );
     await interaction.editReply(notice(locale, t(locale, 'common.error.generic')));
+    interaction.deleteAfter();
   }
 }

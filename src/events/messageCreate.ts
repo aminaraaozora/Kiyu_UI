@@ -7,7 +7,7 @@ import { dropService } from '../services/drops/dropService.js';
 import { routeMessage } from '../services/ai/router.js';
 import { levelUpCard, dropCard } from '../ui/cards.js';
 import { logger } from '../core/logger.js';
-import { parsePrefix, runPrefixCommand, wrongPrefixCommand } from '../core/prefix.js';
+import { NOTICE_TTL_MS, parsePrefix, runPrefixCommand, wrongPrefixCommand } from '../core/prefix.js';
 import { t } from '../core/i18n.js';
 import { card } from '../ui/cv2.js';
 import { emo } from '../ui/emoji.js';
@@ -26,7 +26,7 @@ async function hintPrefix(
   const client = message.client;
   if (client.cooldowns.hit(message.author.id, 'prefix-hint', HINT_COOLDOWN_S) > 0) return;
   if (!message.channel.isSendable()) return;
-  await message.channel.send(
+  const sent = await message.channel.send(
     card({
       title: `${emo('warning')} ${t(config.locale, 'prefix.hint.title')}`,
       color: Colors.mod,
@@ -35,6 +35,7 @@ async function hintPrefix(
       ],
     }),
   );
+  setTimeout(() => void sent.delete().catch(() => null), NOTICE_TTL_MS).unref?.();
 }
 
 async function applyRoleRewards(

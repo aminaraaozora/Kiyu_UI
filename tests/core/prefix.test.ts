@@ -134,3 +134,33 @@ describe('PrefixInteraction delivery', () => {
     expect(edit).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('error notice lifetime', () => {
+  it('removes the reply after the notice ttl', async () => {
+    vi.useFakeTimers();
+    const { PrefixInteraction, NOTICE_TTL_MS } = await import('../../src/core/prefix.js');
+    const edit = vi.fn(async (): Promise<void> => undefined);
+    const remove = vi.fn(async (): Promise<void> => undefined);
+    const sent = { edit, delete: remove };
+    const message = {
+      author: { id: 'u1' },
+      member: null,
+      guild: null,
+      guildId: 'g1',
+      channel: { isSendable: () => true, send: async () => sent, sendTyping: async () => undefined },
+      channelId: 'c1',
+      client: {},
+      createdTimestamp: Date.now(),
+    } as never;
+
+    const interaction = new PrefixInteraction(message as never, 'blackjack', new PrefixOptions());
+    await interaction.editReply({ content: 'Thiếu tham số: bet' });
+    interaction.deleteAfter();
+
+    await vi.advanceTimersByTimeAsync(NOTICE_TTL_MS - 1);
+    expect(remove).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(remove).toHaveBeenCalledOnce();
+    vi.useRealTimers();
+  });
+});
