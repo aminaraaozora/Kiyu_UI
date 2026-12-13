@@ -76,6 +76,7 @@ const GROUPS = [
         key: 'help.group.utility',
         commands: [
             'help',
+            'info',
             'ping',
             'stats',
             'uptime',

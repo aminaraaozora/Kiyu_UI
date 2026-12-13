@@ -24,7 +24,7 @@ There is **no web dashboard**, and every command runs from slash or from the gui
 | Gambling | `/slots` (3 reels, animated GIF), `/coinflip` (spinning-coin GIF), `/blackjack` (buttons, 3:2 naturals, 90s idle timeout, restart refunds) |
 | AI | Gemini 3.8 Flash by default (free tier), per-server model switch via `/ai model` (3.8 / 3.6 / 3.5 Flash-Lite / 3.1 Flash-Lite / Gemini 4 Hydrogen, plus any custom id), per-user/per-guild/global quotas, cooldown, inflight guard, conversation memory with TTL, circuit breaker, `/ai enable`, `/ai channel`, `/ai persona`, `/ai budget`, `/ai reset`, `/ai stats` |
 | Config | `/config view`, `/config locale`, `/config ai …`, `/config leveling …`, `/config economy …`, `/config logs modlog`, `/setup` |
-| Utility | `/help` (module select menu), `/ping`, `/stats`, `/uptime`, `/serverinfo`, `/userinfo`, `/avatar` |
+| Utility | `/help` (module select menu), `/info` (uptime, stats, system, changelog), `/ping`, `/stats`, `/uptime`, `/serverinfo`, `/userinfo`, `/avatar` |
 | Giveaways | `/giveaway create` (prize, duration, winners, channel), entry button with join/leave toggle, live entry count, `/giveaway end`, `/giveaway reroll`, `/giveaway list`; timers resume after a restart |
 | i18n | Vietnamese + English, per-guild locale, all copy in `locales/*.json` |
 | Emoji | 99 application emojis (52-card deck + Fluent 3D UI icons + Twemoji slot symbols + avatar-engraved coin face), unicode fallback |
@@ -268,7 +268,7 @@ Configuration and utility:
 - `/stick text|remove` — sticky message that follows the channel bottom
 - `/setprefix prefix` — message prefix, default `k`
 - `/config view|locale|ai|leveling|economy|logs`, `/setup`
-- `/help`, `/ping`, `/stats`, `/uptime`, `/serverinfo`, `/userinfo`, `/avatar`
+- `/help`, `/info`, `/ping`, `/stats`, `/uptime`, `/serverinfo`, `/userinfo`, `/avatar`
 
 Giveaways:
 
@@ -333,6 +333,7 @@ Every command has a short alias so a message can stay short (`kbj 100` instead o
 | `avatar` | `av` |
 | `giveaway` | `gw` |
 | `help` | `h` |
+| `info` | `i`, `inf` |
 | `ping` | `p` |
 | `say` | `sy` |
 | `serverinfo` | `si` |

@@ -46,7 +46,7 @@ const GROUPS: HelpGroup[] = [
   {
     module: 'utility',
     key: 'help.group.utility',
-    commands: ['help', 'ping', 'stats', 'uptime', 'serverinfo', 'userinfo', 'avatar', 'giveaway'],
+    commands: ['help', 'info', 'ping', 'stats', 'uptime', 'serverinfo', 'userinfo', 'avatar', 'giveaway'],
   },
 ];
 
