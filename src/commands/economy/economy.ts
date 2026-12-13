@@ -32,6 +32,7 @@ export default {
           o.setName('amount').setDescription('Delta (negative to remove)').setRequired(true),
         ),
     ),
+  aliases: ['eco'],
   async execute(interaction) {
     if (!(await can(interaction, PermissionFlagsBits.ManageGuild))) throw new UserError('common.error.permission');
     await interaction.deferReply();

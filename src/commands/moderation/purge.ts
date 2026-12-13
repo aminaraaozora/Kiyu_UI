@@ -23,6 +23,7 @@ export default {
         .setMinValue(1)
         .setMaxValue(100),
     ),
+  aliases: ['pg'],
   async execute(interaction) {
     if (!(await can(interaction, PermissionFlagsBits.ManageMessages))) throw new UserError('common.error.permission');
     await interaction.deferReply();

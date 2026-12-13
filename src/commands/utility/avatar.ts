@@ -11,6 +11,7 @@ export default {
     .setName('avatar')
     .setDescription('Show a member avatar')
     .addUserOption((o) => o.setName('user').setDescription('Member')),
+  aliases: ['av'],
   async execute(interaction) {
     await interaction.deferReply();
     const locale = await localeOf(interaction);

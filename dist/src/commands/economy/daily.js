@@ -9,6 +9,9 @@ import { gid, localeOf } from '../../core/cmdHelpers.js';
 export default {
     data: new SlashCommandBuilder().setName('daily').setDescription('Claim your daily kcoin'),
     cooldownSeconds: 5,
+    aliases: [
+        'd'
+    ],
     async execute (interaction) {
         await interaction.deferReply();
         const guildId = gid(interaction);

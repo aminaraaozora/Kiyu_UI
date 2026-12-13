@@ -289,6 +289,61 @@ k config view
 k help
 ```
 
+
+#### Aliases
+
+Every command has a short alias so a message can stay short (`kbj 100` instead of
+`kblackjack 100`). Aliases are registered next to the command name, so `/help` prints them too.
+
+| Command | Aliases |
+|---|---|
+| `add-admin` | `aa` |
+| `list-admins` | `la` |
+| `remove-admin` | `ra` |
+| `ai` | `a` |
+| `config` | `cfg` |
+| `setprefix` | `sp` |
+| `setup` | `su` |
+| `add-kcoin` | `ak` |
+| `balance` | `b`, `bal` |
+| `blackjack` | `bj` |
+| `coinflip` | `cf` |
+| `daily` | `d` |
+| `economy` | `eco` |
+| `give` | `g` |
+| `leaderboard` | `lb` |
+| `profile` | `pr` |
+| `slots` | `s` |
+| `levels` | `lv` |
+| `rank` | `r` |
+| `ban` | `bn` |
+| `case` | `cs` |
+| `delwarn` | `dw` |
+| `kick` | `kc` |
+| `lock` | `lk` |
+| `modlog` | `ml` |
+| `purge` | `pg` |
+| `slowmode` | `sm` |
+| `timeout` | `to` |
+| `unban` | `ub` |
+| `unlock` | `ul` |
+| `untimeout` | `ut` |
+| `warn` | `w` |
+| `warnings` | `ws` |
+| `avatar` | `av` |
+| `giveaway` | `gw` |
+| `help` | `h` |
+| `ping` | `p` |
+| `say` | `sy` |
+| `serverinfo` | `si` |
+| `stats` | `st` |
+| `stick` | `sk` |
+| `uptime` | `up` |
+| `userinfo` | `ui` |
+
+A test keeps aliases short (≤4 chars), lowercase, unique, and free of collisions with command
+names, so adding one cannot silently shadow another command.
+
 The prefix is stored per guild (`GuildConfig.prefix`) and changed with `/setprefix`; `/config view`
 shows it. Matching ignores case and leading spaces, so `K balance` works. A message that uses another
 prefix (`!balance`) gets a one-line hint with the real prefix instead of silence, and so does a bare

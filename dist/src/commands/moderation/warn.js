@@ -6,6 +6,9 @@ import { UserError } from '../../types/errors.js';
 export default {
     data: new SlashCommandBuilder().setName('warn').setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers).setDescription('Warn a member').addUserOption((o)=>o.setName('user').setDescription('Member').setRequired(true)).addStringOption((o)=>o.setName('reason').setDescription('Reason')),
     cooldownSeconds: 3,
+    aliases: [
+        'w'
+    ],
     async execute (interaction) {
         if (!await can(interaction, PermissionFlagsBits.ModerateMembers)) throw new UserError('common.error.permission');
         await interaction.deferReply();

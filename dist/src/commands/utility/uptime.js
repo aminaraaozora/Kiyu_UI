@@ -7,6 +7,9 @@ import { t } from '../../core/i18n.js';
 import { localeOf } from '../../core/cmdHelpers.js';
 export default {
     data: new SlashCommandBuilder().setName('uptime').setDescription('Show bot uptime'),
+    aliases: [
+        'up'
+    ],
     async execute (interaction) {
         await interaction.deferReply();
         const locale = await localeOf(interaction);

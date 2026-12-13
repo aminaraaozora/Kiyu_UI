@@ -6,6 +6,9 @@ import { UserError } from '../../types/errors.js';
 export default {
     data: new SlashCommandBuilder().setName('kick').setDefaultMemberPermissions(PermissionFlagsBits.KickMembers).setDescription('Kick a member').addUserOption((o)=>o.setName('user').setDescription('Member').setRequired(true)).addStringOption((o)=>o.setName('reason').setDescription('Reason')),
     cooldownSeconds: 3,
+    aliases: [
+        'kc'
+    ],
     async execute (interaction) {
         if (!await can(interaction, PermissionFlagsBits.KickMembers)) throw new UserError('common.error.permission');
         await interaction.deferReply();

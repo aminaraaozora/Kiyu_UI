@@ -18,6 +18,7 @@ export default {
     )
     .addStringOption((o) => o.setName('reason').setDescription('Reason')),
   cooldownSeconds: 3,
+  aliases: ['to'],
   async execute(interaction) {
     if (!(await can(interaction, PermissionFlagsBits.ModerateMembers))) throw new UserError('common.error.permission');
     await interaction.deferReply();

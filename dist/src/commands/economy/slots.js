@@ -15,6 +15,9 @@ const sleep = (ms)=>new Promise((resolve)=>setTimeout(resolve, ms));
 export default {
     data: new SlashCommandBuilder().setName('slots').setDescription('Quay máy đánh bạc').addStringOption((o)=>o.setName('bet').setDescription('Số kcoin cược, "all" hoặc "half"').setRequired(true)),
     cooldownSeconds: 5,
+    aliases: [
+        's'
+    ],
     async execute (interaction) {
         await interaction.deferReply();
         const guildId = gid(interaction);

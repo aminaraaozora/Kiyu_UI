@@ -13,6 +13,9 @@ function asSendable(channel) {
 }
 export default {
     data: new SlashCommandBuilder().setName('say').setDescription('Bot gửi tin nhắn thay bạn').setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild).addStringOption((o)=>o.setName('text').setDescription('Nội dung tin nhắn').setRequired(true).setMaxLength(2000)).addChannelOption((o)=>o.setName('channel').setDescription('Kênh đích (mặc định kênh hiện tại)').setRequired(false)),
+    aliases: [
+        'sy'
+    ],
     async execute (interaction) {
         await interaction.deferReply({
             flags: MessageFlags.Ephemeral

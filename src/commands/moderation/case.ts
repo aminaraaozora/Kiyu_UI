@@ -14,6 +14,7 @@ export default {
     .addIntegerOption((o) =>
       o.setName('case_id').setDescription('Case id').setRequired(true).setMinValue(1),
     ),
+  aliases: ['cs'],
   async execute(interaction) {
     if (!(await can(interaction, PermissionFlagsBits.ModerateMembers))) throw new UserError('common.error.permission');
     await interaction.deferReply();

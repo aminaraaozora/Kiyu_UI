@@ -9,6 +9,9 @@ import { formatDuration } from '../../services/moderation/duration.js';
 export default {
     data: new SlashCommandBuilder().setName('stats').setDescription('Runtime and usage statistics'),
     cooldownSeconds: 10,
+    aliases: [
+        'st'
+    ],
     async execute (interaction) {
         await interaction.deferReply();
         const locale = await localeOf(interaction);

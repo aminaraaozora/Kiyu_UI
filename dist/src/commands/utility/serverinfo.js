@@ -6,6 +6,9 @@ import { t } from '../../core/i18n.js';
 import { guildOf, localeOf } from '../../core/cmdHelpers.js';
 export default {
     data: new SlashCommandBuilder().setName('serverinfo').setDescription('Show server information'),
+    aliases: [
+        'si'
+    ],
     async execute (interaction) {
         await interaction.deferReply();
         const locale = await localeOf(interaction);

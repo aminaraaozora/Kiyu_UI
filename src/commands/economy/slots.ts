@@ -21,6 +21,7 @@ export default {
       o.setName('bet').setDescription('Số kcoin cược, "all" hoặc "half"').setRequired(true),
     ),
   cooldownSeconds: 5,
+  aliases: ['s'],
   async execute(interaction) {
     await interaction.deferReply();
     const guildId = gid(interaction);

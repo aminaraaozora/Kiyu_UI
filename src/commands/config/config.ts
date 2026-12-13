@@ -97,6 +97,7 @@ export default {
         .setDescription('Toggle a role out of leveling')
         .addRoleOption((o) => o.setName('role').setDescription('Role').setRequired(true)),
     ),
+  aliases: ['cfg'],
   async execute(interaction) {
     if (!(await can(interaction, PermissionFlagsBits.ManageGuild))) throw new UserError('common.error.permission');
     await interaction.deferReply();

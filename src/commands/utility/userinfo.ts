@@ -11,6 +11,7 @@ export default {
     .setName('userinfo')
     .setDescription('Show member information')
     .addUserOption((o) => o.setName('user').setDescription('Member to inspect')),
+  aliases: ['ui'],
   async execute(interaction) {
     await interaction.deferReply();
     const guildId = gid(interaction);

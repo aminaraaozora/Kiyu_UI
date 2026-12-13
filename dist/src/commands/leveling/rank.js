@@ -4,6 +4,9 @@ import { rankCard } from '../../ui/cards.js';
 import { gid, localeOf } from '../../core/cmdHelpers.js';
 export default {
     data: new SlashCommandBuilder().setName('rank').setDescription('Show a member rank card').addUserOption((o)=>o.setName('user').setDescription('Member to inspect')),
+    aliases: [
+        'r'
+    ],
     async execute (interaction) {
         await interaction.deferReply();
         const guildId = gid(interaction);

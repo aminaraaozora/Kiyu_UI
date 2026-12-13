@@ -13,6 +13,7 @@ export default {
     .addUserOption((o) => o.setName('user').setDescription('Member').setRequired(true))
     .addStringOption((o) => o.setName('reason').setDescription('Reason')),
   cooldownSeconds: 3,
+  aliases: ['w'],
   async execute(interaction) {
     if (!(await can(interaction, PermissionFlagsBits.ModerateMembers))) throw new UserError('common.error.permission');
     await interaction.deferReply();

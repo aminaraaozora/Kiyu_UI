@@ -10,6 +10,9 @@ const TURN_TIMEOUT_MS = 90_000;
 export default {
     data: new SlashCommandBuilder().setName('blackjack').setDescription('Play blackjack against the dealer').addStringOption((o)=>o.setName('bet').setDescription('Bet amount, "all" or "half"').setRequired(true)),
     cooldownSeconds: 5,
+    aliases: [
+        'bj'
+    ],
     async execute (interaction) {
         await interaction.deferReply();
         const guildId = gid(interaction);

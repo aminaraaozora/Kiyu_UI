@@ -91,6 +91,7 @@ const GROUPS = [
             title: t(locale, group.key),
             items: group.commands.map((name)=>client.commands.get(name)).filter((c)=>Boolean(c)).map((c)=>({
                     name: c.data.name,
+                    aliases: c.aliases ?? [],
                     description: c.data.description ?? ''
                 }))
         })).filter((g)=>g.items.length > 0);
@@ -108,6 +109,9 @@ const GROUPS = [
 export default {
     data: new SlashCommandBuilder().setName('help').setDescription('List Kiyu UI commands'),
     cooldownSeconds: 5,
+    aliases: [
+        'h'
+    ],
     async execute (interaction) {
         await interaction.deferReply();
         const locale = await localeOf(interaction);

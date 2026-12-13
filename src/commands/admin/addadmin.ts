@@ -15,6 +15,7 @@ export default {
     .setDescription('Owner only: let a member run admin commands')
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addUserOption((o) => o.setName('user').setDescription('Member to promote').setRequired(true)),
+  aliases: ['aa'],
   async execute(interaction) {
     if (!isBotOwner(interaction.user.id)) throw new UserError('admin.error.ownerOnly');
     await interaction.deferReply();

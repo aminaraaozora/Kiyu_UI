@@ -12,6 +12,8 @@ export type CommandBuilder =
 
 export interface Command {
   data: CommandBuilder;
+  /** Short names for the message prefix path, e.g. `bj` for blackjack. */
+  aliases?: readonly string[];
   cooldownSeconds?: number;
   execute(interaction: ChatInputCommandInteraction): Promise<void>;
 }

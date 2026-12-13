@@ -11,6 +11,7 @@ export default {
     .addIntegerOption((o) =>
       o.setName('page').setDescription('Page number (10 per page)').setMinValue(1),
     ),
+  aliases: ['lb'],
   async execute(interaction) {
     await interaction.deferReply();
     const guildId = gid(interaction);

@@ -20,6 +20,7 @@ export default {
         .setMaxValue(7),
     ),
   cooldownSeconds: 3,
+  aliases: ['bn'],
   async execute(interaction) {
     if (!(await can(interaction, PermissionFlagsBits.BanMembers))) throw new UserError('common.error.permission');
     await interaction.deferReply();

@@ -70,6 +70,7 @@ export default {
     )
     .addSubcommand((sub) => sub.setName('list').setDescription('List running giveaways')),
   cooldownSeconds: 5,
+  aliases: ['gw'],
   async execute(interaction) {
     const locale = await localeOf(interaction);
     const guildId = gid(interaction);

@@ -10,6 +10,7 @@ export default {
     .setName('balance')
     .setDescription('Show a member kcoin balance')
     .addUserOption((o) => o.setName('user').setDescription('Member to inspect')),
+  aliases: ['b', 'bal'],
   async execute(interaction) {
     await interaction.deferReply();
     const guildId = gid(interaction);

@@ -75,6 +75,7 @@ export default {
     )
     .addSubcommand((s) => s.setName('reset').setDescription('Reset your conversation history here'))
     .addSubcommand((s) => s.setName('stats').setDescription('Show AI usage stats')),
+  aliases: ['a'],
   async execute(interaction) {
     const guildId = gid(interaction);
     const locale = await localeOf(interaction);

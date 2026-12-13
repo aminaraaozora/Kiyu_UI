@@ -9,6 +9,9 @@ import { Colors } from '../../ui/theme.js';
 import { UserError } from '../../types/errors.js';
 export default {
     data: new SlashCommandBuilder().setName('setprefix').setDescription('Đổi prefix cho lệnh dạng tin nhắn (mặc định: k)').setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild).addStringOption((o)=>o.setName('prefix').setDescription('Prefix mới, 1-5 ký tự, không dấu cách').setRequired(true).setMinLength(1).setMaxLength(5)),
+    aliases: [
+        'sp'
+    ],
     async execute (interaction) {
         await interaction.deferReply();
         const locale = await localeOf(interaction);

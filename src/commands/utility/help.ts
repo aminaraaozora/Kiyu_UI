@@ -64,6 +64,7 @@ export function buildHelpCard(
       .filter((c): c is Command => Boolean(c))
       .map((c) => ({
         name: c.data.name,
+        aliases: c.aliases ?? [],
         description: (c.data as { description?: string }).description ?? '',
       })),
   })).filter((g) => g.items.length > 0);
@@ -89,6 +90,7 @@ export function buildHelpCard(
 export default {
   data: new SlashCommandBuilder().setName('help').setDescription('List Kiyu UI commands'),
   cooldownSeconds: 5,
+  aliases: ['h'],
   async execute(interaction) {
     await interaction.deferReply();
     const locale = await localeOf(interaction);

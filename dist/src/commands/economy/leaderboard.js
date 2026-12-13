@@ -4,6 +4,9 @@ import { economyLeaderboardCard } from '../../ui/cards.js';
 import { gid, localeOf } from '../../core/cmdHelpers.js';
 export default {
     data: new SlashCommandBuilder().setName('leaderboard').setDescription('Top 10 richest members').addIntegerOption((o)=>o.setName('page').setDescription('Page number (10 per page)').setMinValue(1)),
+    aliases: [
+        'lb'
+    ],
     async execute (interaction) {
         await interaction.deferReply();
         const guildId = gid(interaction);

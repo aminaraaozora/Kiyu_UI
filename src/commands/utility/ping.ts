@@ -8,6 +8,7 @@ import type { Command } from '../../types/index.js';
 
 export default {
   data: new SlashCommandBuilder().setName('ping').setDescription('Check bot latency'),
+  aliases: ['p'],
   async execute(interaction) {
     await interaction.deferReply();
     const locale = await localeOf(interaction);

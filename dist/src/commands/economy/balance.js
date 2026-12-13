@@ -5,6 +5,10 @@ import { profileCard } from '../../ui/cards.js';
 import { gid } from '../../core/cmdHelpers.js';
 export default {
     data: new SlashCommandBuilder().setName('balance').setDescription('Show a member kcoin balance').addUserOption((o)=>o.setName('user').setDescription('Member to inspect')),
+    aliases: [
+        'b',
+        'bal'
+    ],
     async execute (interaction) {
         await interaction.deferReply();
         const guildId = gid(interaction);

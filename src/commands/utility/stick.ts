@@ -23,6 +23,7 @@ export default {
       o.setName('text').setDescription('Nội dung sticky (bỏ trống để xem/xoá)').setMaxLength(2000),
     )
     .addBooleanOption((o) => o.setName('remove').setDescription('Xoá sticky của kênh này')),
+  aliases: ['sk'],
   async execute(interaction) {
     await interaction.deferReply();
     const locale = await localeOf(interaction);

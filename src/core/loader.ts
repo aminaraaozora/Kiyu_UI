@@ -18,6 +18,13 @@ export function registerCommands(
       continue;
     }
     target.commands.set(command.data.name, command);
+    for (const alias of command.aliases ?? []) {
+      if (target.commands.has(alias)) {
+        logger.warn({ alias, command: command.data.name }, 'skipping duplicate alias');
+        continue;
+      }
+      target.commands.set(alias, command);
+    }
   }
 }
 

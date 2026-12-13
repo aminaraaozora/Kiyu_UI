@@ -9,6 +9,9 @@ import { Colors } from '../../ui/theme.js';
 import { UserError } from '../../types/errors.js';
 export default {
     data: new SlashCommandBuilder().setName('stick').setDescription('Ghim tin nhắn tự động: luôn nằm cuối kênh').setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild).addStringOption((o)=>o.setName('text').setDescription('Nội dung sticky (bỏ trống để xem/xoá)').setMaxLength(2000)).addBooleanOption((o)=>o.setName('remove').setDescription('Xoá sticky của kênh này')),
+    aliases: [
+        'sk'
+    ],
     async execute (interaction) {
         await interaction.deferReply();
         const locale = await localeOf(interaction);

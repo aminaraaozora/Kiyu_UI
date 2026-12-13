@@ -11,6 +11,9 @@ import { gid, localeOf } from '../../core/cmdHelpers.js';
 export default {
     data: new SlashCommandBuilder().setName('give').setDescription('Give kcoin to another member').addUserOption((o)=>o.setName('user').setDescription('Recipient').setRequired(true)).addStringOption((o)=>o.setName('amount').setDescription('Amount, or "all" / "half"').setRequired(true)),
     cooldownSeconds: 10,
+    aliases: [
+        'g'
+    ],
     async execute (interaction) {
         const guildId = gid(interaction);
         const locale = await localeOf(interaction);

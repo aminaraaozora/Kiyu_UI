@@ -23,6 +23,7 @@ export default {
         .setMinValue(0)
         .setMaxValue(21_600),
     ),
+  aliases: ['sm'],
   async execute(interaction) {
     if (!(await can(interaction, PermissionFlagsBits.ManageChannels))) throw new UserError('common.error.permission');
     await interaction.deferReply();

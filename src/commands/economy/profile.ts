@@ -13,6 +13,7 @@ export default {
     .setName('profile')
     .setDescription('Show a member profile card')
     .addUserOption((o) => o.setName('user').setDescription('Member to inspect')),
+  aliases: ['pr'],
   async execute(interaction) {
     await interaction.deferReply();
     const guildId = gid(interaction);

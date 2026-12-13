@@ -305,7 +305,10 @@ export function helpCard(input) {
     const lines = [];
     for (const g of input.groups){
         lines.push(`**${g.title}**`);
-        for (const item of g.items)lines.push(`\`/${item.name}\` — ${truncate(item.description, 80)}`);
+        for (const item of g.items){
+            const aliases = item.aliases?.length ? ` (${item.aliases.map((a)=>`\`${a}\``).join(', ')})` : '';
+            lines.push(`\`/${item.name}\`${aliases} — ${truncate(item.description, 80)}`);
+        }
         lines.push('');
     }
     return card({

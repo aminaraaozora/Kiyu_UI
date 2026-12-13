@@ -9,6 +9,9 @@ import { isBotOwner, isGuildAdmin } from '../../core/permissions.js';
 import { UserError } from '../../types/errors.js';
 export default {
     data: new SlashCommandBuilder().setName('remove-admin').setDescription('Owner only: revoke a member admin commands').setDefaultMemberPermissions(PermissionFlagsBits.Administrator).addUserOption((o)=>o.setName('user').setDescription('Member to demote').setRequired(true)),
+    aliases: [
+        'ra'
+    ],
     async execute (interaction) {
         if (!isBotOwner(interaction.user.id)) throw new UserError('admin.error.ownerOnly');
         await interaction.deferReply();

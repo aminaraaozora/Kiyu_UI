@@ -27,6 +27,9 @@ export default {
                 name: 'Default (gemini-3.8-flash)',
                 value: 'default'
             })).addStringOption((o)=>o.setName('custom').setDescription('Any other model id (newer releases)').setMaxLength(64))).addSubcommand((s)=>s.setName('budget').setDescription('Set daily request caps').addIntegerOption((o)=>o.setName('per_user').setDescription('Per-user daily requests').setMinValue(1)).addIntegerOption((o)=>o.setName('per_guild').setDescription('Per-guild daily requests').setMinValue(1))).addSubcommand((s)=>s.setName('reset').setDescription('Reset your conversation history here')).addSubcommand((s)=>s.setName('stats').setDescription('Show AI usage stats')),
+    aliases: [
+        'a'
+    ],
     async execute (interaction) {
         const guildId = gid(interaction);
         const locale = await localeOf(interaction);
