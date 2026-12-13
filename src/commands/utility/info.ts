@@ -1,5 +1,5 @@
 import { cpus, loadavg, totalmem } from 'node:os';
-import { SlashCommandBuilder, version as djsVersion } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
 import { card } from '../../ui/cv2.js';
 import { emo } from '../../ui/emoji.js';
 import { Colors } from '../../ui/theme.js';
@@ -45,8 +45,6 @@ export default {
     const prefix = (await getConfig(interaction.guildId ?? '0')).prefix;
 
     const members = [...client.guilds.cache.values()].reduce((sum, guild) => sum + (guild.memberCount ?? 0), 0);
-    const commandCount = new Set([...client.commands.values()].map((command) => command.data.name)).size;
-    const emojiCount = client.application?.emojis.cache.size ?? 0;
 
     const rss = process.memoryUsage().rss;
     const totalRam = totalmem();
@@ -69,7 +67,6 @@ export default {
         lines: [
           t(locale, 'info.body'),
           t(locale, 'info.bullet.help', { prefix }),
-          t(locale, 'info.bullet.prefix', { prefix }),
           t(locale, 'info.bullet.invite', { url: inviteUrl(client.user?.id ?? '') }),
           '',
           shards > 1
@@ -79,8 +76,6 @@ export default {
           t(locale, 'info.section.stats'),
           t(locale, 'info.stats.guilds', { n: client.guilds.cache.size }),
           t(locale, 'info.stats.members', { n: members.toLocaleString(locale) }),
-          t(locale, 'info.stats.commands', { n: commandCount }),
-          ...(emojiCount ? [t(locale, 'info.stats.emojis', { n: emojiCount })] : []),
           '',
           t(locale, 'info.section.system'),
           t(locale, 'info.system.cpu', { n: cpuPercent() }),
@@ -88,7 +83,6 @@ export default {
             used: `${(rss / 1024 / 1024 / 1024).toFixed(2)} GiB`,
             percent: ((rss / totalRam) * 100).toFixed(1),
           }),
-          t(locale, 'info.system.versions', { node: process.version, djs: djsVersion }),
           '',
           t(locale, 'info.section.updates'),
           ...updates,
