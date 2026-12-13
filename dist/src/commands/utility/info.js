@@ -27,9 +27,6 @@ function cpuPercent() {
     const cores = cpus().length || 1;
     return Math.min(100, Math.round(loadavg()[0] / cores * 100));
 }
-function inviteUrl(clientId) {
-    return `https://discord.com/oauth2/authorize?client_id=${clientId}&scope=bot%20applications.commands&permissions=1101659111510`;
-}
 export default {
     data: new SlashCommandBuilder().setName('info').setDescription('Thông tin về Kiyu UI: uptime, thống kê, hệ thống, cập nhật'),
     cooldownSeconds: 5,
@@ -62,9 +59,6 @@ export default {
                 t(locale, 'info.body'),
                 t(locale, 'info.bullet.help', {
                     prefix
-                }),
-                t(locale, 'info.bullet.invite', {
-                    url: inviteUrl(client.user?.id ?? '')
                 }),
                 '',
                 shards > 1 ? t(locale, 'info.started', {

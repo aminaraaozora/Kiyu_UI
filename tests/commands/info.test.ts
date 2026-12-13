@@ -41,7 +41,8 @@ describe('/info', () => {
     expect(body).toContain('CPU');
     expect(body).toContain('RAM');
     expect(body).toContain('9af8944');
-    expect(body).toContain('oauth2/authorize');
+    expect(body).toContain('aminaraaozora');
+    expect(body).not.toContain('oauth2/authorize');
   });
 
   it('formats relative times', async () => {
