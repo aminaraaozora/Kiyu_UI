@@ -99,6 +99,7 @@ const ENTRIES: Entry[] = [
   { name: 'scissors', shape: 'scissors', palette: 'slate', unicode: '✂️', keywords: ['purge', 'cut', 'delete'], file: 'emojis/fluent/scissors.png' },
   { name: 'chart', shape: 'bars', palette: 'green', unicode: '📈', keywords: ['leaderboard', 'stats', 'chart'], file: 'emojis/fluent/chart.png' },
   { name: 'check', shape: 'check', palette: 'green', unicode: '✅', keywords: ['ok', 'success', 'done'], file: 'emojis/fluent/check.png' },
+  { name: 'author', shape: 'face', palette: 'violet', unicode: '👤', keywords: ['avatar', 'author', 'github'], file: 'emojis/author.png' },
   { name: 'cross', shape: 'cross', palette: 'red', unicode: '❌', keywords: ['no', 'fail', 'cancel'], file: 'emojis/fluent/cross.png' },
   { name: 'dice', shape: 'dice', palette: 'violet', unicode: '🎲', keywords: ['dice', 'random', 'coinflip'] },
   { name: 'coin_heads', shape: 'coin_face', palette: 'gold', unicode: '🪙', keywords: ['coinflip', 'heads', 'coin'], file: 'coin/heads.png' },

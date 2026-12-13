@@ -14,10 +14,12 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "npm run gen:registry && tsx watch src/index.ts",
+    "dev": "npm run gen:registry && npm run gen:changelog && tsx watch src/index.ts",
     "gen:registry": "node scripts/gen-registry.mjs",
-    "build": "npm run gen:registry && swc src scripts -d dist",
-    "bundle": "npm run gen:registry && node scripts/bundle.mjs",
+    "gen:changelog": "node scripts/gen-changelog.mjs",
+    "avatar:refresh": "node scripts/avatar.mjs",
+    "build": "npm run gen:registry && npm run gen:changelog && swc src scripts -d dist",
+    "bundle": "npm run gen:registry && npm run gen:changelog && node scripts/bundle.mjs",
     "start": "node dist/bundle/index.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
@@ -47,6 +49,7 @@
     "esbuild": "^0.28.2",
     "eslint": "^9.18.0",
     "gifenc": "^1.0.3",
+    "jpeg-js": "^0.4.4",
     "pino-pretty": "^13.0.0",
     "pngjs": "^7.0.0",
     "tsx": "^4.19.2",

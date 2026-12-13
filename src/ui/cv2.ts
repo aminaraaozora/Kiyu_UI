@@ -9,7 +9,6 @@ import {
   SeparatorBuilder,
   SeparatorSpacingSize,
   TextDisplayBuilder,
-  ThumbnailBuilder,
   type MessageMentionOptions,
 } from 'discord.js';
 import { LIMITS } from '../config/defaults.js';
@@ -30,8 +29,6 @@ export interface CardOptions {
   lines?: string[];
   color?: number;
   footer?: string;
-  /** Small round image next to the footer text, e.g. the project avatar. */
-  footerAvatar?: string;
   rows?: ActionRowBuilder<ButtonBuilder>[];
   /** User ids that may actually ping (everything else stays silent). */
   mentions?: string[];
@@ -74,15 +71,7 @@ export function card(o: CardOptions): CardPayload {
   for (const row of o.rows ?? []) container.addActionRowComponents(row);
   for (const row of o.selectRows ?? []) container.addActionRowComponents(row);
 
-  if (o.footerAvatar) {
-    container.addSectionComponents(
-      new SectionBuilder()
-        .addTextDisplayComponents(new TextDisplayBuilder().setContent(footerText))
-        .setThumbnailAccessory(new ThumbnailBuilder().setURL(o.footerAvatar)),
-    );
-  } else {
-    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(footerText));
-  }
+  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(footerText));
 
   return {
     flags: MessageFlags.IsComponentsV2,

@@ -65,6 +65,7 @@ const BASE_EMOJI_NAMES = [
   'coin_tails',
   'cards',
   'spin',
+  'author',
 ] as const;
 
 export type BaseEmojiName = (typeof BASE_EMOJI_NAMES)[number];
@@ -123,6 +124,7 @@ const BASE_FALLBACK: Record<BaseEmojiName, string> = {
   coin_tails: '\u{1F7E1}',
   cards: '\u{1F0CF}',
   spin: '\u{1F300}',
+  author: '\u{1F464}',
 };
 
 const CARD_FALLBACK = Object.fromEntries(
@@ -147,4 +149,4 @@ export const REPO = {
 } as const;
 
 /** Bump whenever `scripts/emoji/render.ts` changes the artwork so boot can re-upload it. */
-export const EMOJI_ART_VERSION = 4;
+export const EMOJI_ART_VERSION = 5;

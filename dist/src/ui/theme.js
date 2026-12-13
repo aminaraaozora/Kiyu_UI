@@ -56,7 +56,8 @@ const BASE_EMOJI_NAMES = [
     'coin_heads',
     'coin_tails',
     'cards',
-    'spin'
+    'spin',
+    'author'
 ];
 export const EmojiNames = [
     ...BASE_EMOJI_NAMES,
@@ -109,7 +110,8 @@ const BASE_FALLBACK = {
     coin_heads: '\u{1FA99}',
     coin_tails: '\u{1F7E1}',
     cards: '\u{1F0CF}',
-    spin: '\u{1F300}'
+    spin: '\u{1F300}',
+    author: '\u{1F464}'
 };
 const CARD_FALLBACK = Object.fromEntries(CARD_SUITS.flatMap((suit)=>CARD_RANKS.map((rank)=>[
             cardEmojiName(suit, rank),
@@ -127,4 +129,4 @@ export const REPO = {
     avatar: 'https://github.com/aminaraaozora.png?size=64',
     commitUrl: (hash)=>`https://github.com/aminaraaozora/Kiyu_UI/commit/${hash}`
 };
-/** Bump whenever `scripts/emoji/render.ts` changes the artwork so boot can re-upload it. */ export const EMOJI_ART_VERSION = 4;
+/** Bump whenever `scripts/emoji/render.ts` changes the artwork so boot can re-upload it. */ export const EMOJI_ART_VERSION = 5;

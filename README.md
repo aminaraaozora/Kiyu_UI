@@ -290,6 +290,30 @@ k help
 ```
 
 
+#### `/info` and the changelog
+
+`/info` is a plain embed (the only command that does not use a Components V2 card) so the footer can
+carry the GitHub avatar as a small icon. Times use Discord timestamps (`<t:…:R>`), so every reader
+sees them in their own language and they keep counting up.
+
+The footer avatar is the `author` emoji, rendered small inline: `assets/emojis/author.png` is a
+snapshot of the GitHub avatar. Refresh it after changing the avatar:
+
+```bash
+npm run avatar:refresh                                   # re-downloads and converts to PNG
+npm run emojis:sync -- --force author                    # re-uploads just that emoji
+```
+
+The "Cập nhật gần nhất" list is generated, not hand-written:
+
+```bash
+npm run gen:changelog     # reads the last 15 commits into src/generated/changelog.ts
+```
+
+`build`, `bundle` and `dev` run it automatically. The Vietnamese note comes from
+`scripts/changelog-notes.json` (keyed by short hash) or, failing that, a `VI: …` line in the commit
+body; otherwise the cleaned commit subject is used.
+
 #### Aliases
 
 Every command has a short alias so a message can stay short (`kbj 100` instead of

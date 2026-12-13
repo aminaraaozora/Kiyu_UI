@@ -596,6 +596,18 @@ const ENTRIES = [
         file: 'emojis/fluent/check.png'
     },
     {
+        name: 'author',
+        shape: 'face',
+        palette: 'violet',
+        unicode: '👤',
+        keywords: [
+            'avatar',
+            'author',
+            'github'
+        ],
+        file: 'emojis/author.png'
+    },
+    {
         name: 'cross',
         shape: 'cross',
         palette: 'red',
