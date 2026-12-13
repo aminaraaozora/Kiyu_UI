@@ -1,3 +1,0 @@
-import { createRequire as __createRequire } from 'node:module';
-const require = __createRequire(import.meta.url);
-import{env,logger,require_mongoose}from"./chunk-XXJG2QXR.mjs";import{__toESM}from"./chunk-AIHZ7LO2.mjs";var import_mongoose=__toESM(require_mongoose(),1);async function connectDb(uri=env.MONGODB_URI){import_mongoose.default.set("strictQuery",!0),await import_mongoose.default.connect(uri,{serverSelectionTimeoutMS:1e4}),logger.info({db:import_mongoose.default.connection.name},"mongo connected")}async function disconnectDb(){await import_mongoose.default.disconnect(),logger.info("mongo disconnected")}export{connectDb,disconnectDb};

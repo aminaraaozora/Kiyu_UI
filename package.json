@@ -5,6 +5,11 @@
   "type": "module",
   "main": "index.js",
   "description": "Kiyu UI — a Discord bot: leveling + moderation + gambling-only kcoin economy + Gemini AI.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aminaraaozora/Kiyu_UI.git"
+  },
+  "homepage": "https://github.com/aminaraaozora/Kiyu_UI#readme",
   "engines": {
     "node": ">=20"
   },

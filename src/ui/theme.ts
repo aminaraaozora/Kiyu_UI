@@ -138,5 +138,13 @@ export const UNICODE_FALLBACK: Record<EmojiName, string> = {
 
 export const BRAND = 'Kiyu UI';
 
+export const REPO = {
+  owner: 'aminaraaozora',
+  name: 'Kiyu_UI',
+  url: 'https://github.com/aminaraaozora/Kiyu_UI',
+  avatar: 'https://github.com/aminaraaozora.png?size=64',
+  commitUrl: (hash: string) => `https://github.com/aminaraaozora/Kiyu_UI/commit/${hash}`,
+} as const;
+
 /** Bump whenever `scripts/emoji/render.ts` changes the artwork so boot can re-upload it. */
 export const EMOJI_ART_VERSION = 4;

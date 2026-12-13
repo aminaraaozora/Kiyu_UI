@@ -210,7 +210,7 @@
   "info.system.cpu": "• {n}% CPU",
   "info.system.ram": "• {used} ({percent}%) RAM",
   "info.title": "Thông tin",
-  "info.update.line": "-# {when} `{hash}` {note}",
+  "info.update.line": "-# {when} {hash} {note}",
   "help.group.admin": "Quản trị bot",
   "help.group.ai": "AI",
   "help.group.config": "Cấu hình",

@@ -1,4 +1,4 @@
-import { ContainerBuilder, MediaGalleryBuilder, MessageFlags, SectionBuilder, SeparatorBuilder, SeparatorSpacingSize, TextDisplayBuilder } from 'discord.js';
+import { ContainerBuilder, MediaGalleryBuilder, MessageFlags, SectionBuilder, SeparatorBuilder, SeparatorSpacingSize, TextDisplayBuilder, ThumbnailBuilder } from 'discord.js';
 import { LIMITS } from '../config/defaults.js';
 import { BRAND, Colors } from './theme.js';
 function fitBody(title, lines, footer) {
@@ -25,7 +25,11 @@ function fitBody(title, lines, footer) {
     }
     for (const row of o.rows ?? [])container.addActionRowComponents(row);
     for (const row of o.selectRows ?? [])container.addActionRowComponents(row);
-    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(footerText));
+    if (o.footerAvatar) {
+        container.addSectionComponents(new SectionBuilder().addTextDisplayComponents(new TextDisplayBuilder().setContent(footerText)).setThumbnailAccessory(new ThumbnailBuilder().setURL(o.footerAvatar)));
+    } else {
+        container.addTextDisplayComponents(new TextDisplayBuilder().setContent(footerText));
+    }
     return {
         flags: MessageFlags.IsComponentsV2,
         components: [

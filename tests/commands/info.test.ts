@@ -41,7 +41,9 @@ describe('/info', () => {
     expect(body).toContain('CPU');
     expect(body).toContain('RAM');
     expect(body).toContain('9af8944');
-    expect(body).toContain('aminaraaozora');
+    expect(body).toContain('https://github.com/aminaraaozora/Kiyu_UI/commit/9af8944');
+    expect(body).toContain('aminaraaozora.png');
+    expect(body).toContain('Made with');
     expect(body).not.toContain('oauth2/authorize');
   });
 

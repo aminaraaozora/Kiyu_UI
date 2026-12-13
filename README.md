@@ -113,7 +113,7 @@ Hosting panels (Pterodactyl / Wispbyte) need exactly these settings:
 
 | Field | Value |
 | --- | --- |
-| Repository | `https://github.com/aozoracyrus/Kiyu_UI.git` |
+| Repository | `https://github.com/aminaraaozora/Kiyu_UI.git` |
 | Branch | `main` |
 | Startup command | `node index.js` |
 | Deploy steps | `git pull origin main` and nothing else |
@@ -125,7 +125,7 @@ When the container has no `.git` yet (fresh server, or the folder was cleaned) t
 `fatal: not a git repository`. Repair it once, then keep using `git pull origin main`:
 
 ```bash
-git init -q && git remote add origin https://github.com/aozoracyrus/Kiyu_UI.git 2>/dev/null; \
+git init -q && git remote add origin https://github.com/aminaraaozora/Kiyu_UI.git 2>/dev/null; \
   git fetch --depth 1 origin main && git reset --hard FETCH_HEAD && git branch -M main
 ```
 

@@ -2,7 +2,7 @@ import { cpus, loadavg, totalmem } from 'node:os';
 import { SlashCommandBuilder } from 'discord.js';
 import { card } from '../../ui/cv2.js';
 import { emo } from '../../ui/emoji.js';
-import { Colors } from '../../ui/theme.js';
+import { Colors, REPO } from '../../ui/theme.js';
 import { t } from '../../core/i18n.js';
 import { localeOf } from '../../core/cmdHelpers.js';
 import { getConfig } from '../../db/repositories/guildConfigRepo.js';
@@ -49,7 +49,7 @@ export default {
         const started = timeAgo(Date.now() - Math.round(process.uptime() * 1000), locale);
         const updates = CHANGELOG.slice(0, 5).map((entry)=>t(locale, 'info.update.line', {
                 when: timeAgo(Date.parse(`${entry.date}T00:00:00Z`), locale),
-                hash: entry.hash,
+                hash: `[\`${entry.hash}\`](${REPO.commitUrl(entry.hash)})`,
                 note: locale === 'vi' ? entry.vi : entry.en
             }));
         await interaction.editReply(card({
@@ -89,7 +89,8 @@ export default {
                 t(locale, 'info.section.updates'),
                 ...updates
             ],
-            footer: t(locale, 'info.footer')
+            footer: t(locale, 'info.footer'),
+            footerAvatar: REPO.avatar
         }));
     }
 };

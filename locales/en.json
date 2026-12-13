@@ -210,7 +210,7 @@
   "info.system.cpu": "• {n}% CPU",
   "info.system.ram": "• {used} ({percent}%) RAM",
   "info.title": "Information",
-  "info.update.line": "-# {when} `{hash}` {note}",
+  "info.update.line": "-# {when} {hash} {note}",
   "help.group.admin": "Bot admin",
   "help.group.ai": "AI",
   "help.group.config": "Configuration",
