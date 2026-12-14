@@ -32,6 +32,9 @@ export default {
     ]);
 
     const economy = member?.economy;
+    const total = interaction.guild?.memberCount ?? 0;
+    const percentile =
+      total > 0 && level.rank <= total ? Math.max(1, Math.ceil((level.rank / total) * 100)) : undefined;
     const roles = guildMember
       ? [...guildMember.roles.cache.values()]
           .filter((role) => role.id !== guildMember.guild.id)
@@ -44,6 +47,7 @@ export default {
       displayName: target.displayName,
       handle: target.username,
       avatar: await fetchAvatarBuffer(target.displayAvatarURL({ extension: 'png', size: 256 })),
+      background: target.banner ? await fetchAvatarBuffer(target.bannerURL({ size: 1024 }) ?? '') : null,
       level: level.level,
       rank: level.rank,
       intoLevel: level.intoLevel,
@@ -72,6 +76,7 @@ export default {
           }),
         },
       ],
+      percentile,
       roles,
       rolesLabel: t(locale, 'card.roles'),
       footer: guildMember?.joinedTimestamp

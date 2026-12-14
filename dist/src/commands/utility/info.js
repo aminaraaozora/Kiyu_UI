@@ -6,7 +6,7 @@ import { Colors, REPO } from '../../ui/theme.js';
 import { t } from '../../core/i18n.js';
 import { localeOf } from '../../core/cmdHelpers.js';
 import { getConfig } from '../../db/repositories/guildConfigRepo.js';
-import { CHANGELOG } from '../../generated/changelog.js';
+import { recentCommits } from '../../services/changelogService.js';
 const UPDATE_COUNT = 5;
 function cpuPercent() {
     const cores = cpus().length || 1;
@@ -32,7 +32,8 @@ export default {
         ].reduce((sum, guild)=>sum + (guild.memberCount ?? 0), 0);
         const rss = process.memoryUsage().rss;
         const startedAt = Date.now() / 1000 - process.uptime();
-        const updates = CHANGELOG.slice(0, UPDATE_COUNT).map((entry)=>t(locale, 'info.update.line', {
+        const commits = await recentCommits(UPDATE_COUNT);
+        const updates = commits.map((entry)=>t(locale, 'info.update.line', {
                 ts: relative(Date.parse(`${entry.date}T00:00:00Z`) / 1000),
                 hash: `[\`${entry.hash}\`](${REPO.commitUrl(entry.hash)})`,
                 note: locale === 'vi' ? entry.vi : entry.en

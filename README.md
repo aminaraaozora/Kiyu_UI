@@ -317,15 +317,18 @@ npm run avatar:refresh                                   # re-downloads and conv
 npm run emojis:sync -- --force author                    # re-uploads just that emoji
 ```
 
-The "Cập nhật gần nhất" list is generated, not hand-written:
+The "Cập nhật gần nhất" list comes from the checkout itself, not from the bundle: `/info` runs
+`git log` through `src/services/changelogService.ts` and caches the result for a minute, so a push
+shows up on the next restart or within 60s — no rebuild needed. When git is unavailable (a host that
+shipped only the bundle) it falls back to the generated snapshot:
 
 ```bash
 npm run gen:changelog     # reads the last 15 commits into src/generated/changelog.ts
 ```
 
-`build`, `bundle` and `dev` run it automatically. The Vietnamese note comes from
-`scripts/changelog-notes.json` (keyed by short hash) or, failing that, a `VI: …` line in the commit
-body; otherwise the cleaned commit subject is used.
+`build`, `bundle` and `dev` still run it, which keeps the fallback fresh. The Vietnamese note comes
+from `scripts/changelog-notes.json` (keyed by short hash) or, failing that, a `VI: …` line in the
+commit body; otherwise the cleaned commit subject is used.
 
 #### Aliases
 

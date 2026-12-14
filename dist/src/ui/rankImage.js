@@ -185,7 +185,7 @@ export async function renderRankCard(input) {
     if (input.background) {
         try {
             const bg = await loadImage(input.background);
-            ctx.globalAlpha = 0.4;
+            ctx.globalAlpha = 0.55;
             ctx.drawImage(bg, CARD.x, CARD.y, CARD.w, CARD.h);
             ctx.globalAlpha = 1;
         } catch  {
@@ -247,6 +247,11 @@ export async function renderRankCard(input) {
     ctx.font = `800 46px "${FONT_FAMILY}"`;
     ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
     ctx.fillText(`#${input.rank}`, right, CARD.y + 100);
+    if (input.percentile !== undefined) {
+        ctx.font = `600 17px "${FONT_FAMILY}"`;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.66)';
+        ctx.fillText(`top ${input.percentile}%`, right, CARD.y + 130);
+    }
     ctx.textAlign = 'left';
     ctx.font = `700 34px "${FONT_FAMILY}"`;
     ctx.fillStyle = '#ffffff';

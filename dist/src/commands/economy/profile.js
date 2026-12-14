@@ -26,6 +26,8 @@ export default {
             rankInfo(guildId, target.id)
         ]);
         const economy = member?.economy;
+        const total = interaction.guild?.memberCount ?? 0;
+        const percentile = total > 0 && level.rank <= total ? Math.max(1, Math.ceil(level.rank / total * 100)) : undefined;
         const roles = guildMember ? [
             ...guildMember.roles.cache.values()
         ].filter((role)=>role.id !== guildMember.guild.id).sort((a, b)=>b.position - a.position).slice(0, ROLE_LIMIT).map((role)=>role.name) : [];
@@ -36,6 +38,9 @@ export default {
                 extension: 'png',
                 size: 256
             })),
+            background: target.banner ? await fetchAvatarBuffer(target.bannerURL({
+                size: 1024
+            }) ?? '') : null,
             level: level.level,
             rank: level.rank,
             intoLevel: level.intoLevel,
@@ -76,6 +81,7 @@ export default {
                     })
                 }
             ],
+            percentile,
             roles,
             rolesLabel: t(locale, 'card.roles'),
             footer: guildMember?.joinedTimestamp ? `${t(locale, 'card.joined')} ${timeAgo(guildMember.joinedTimestamp, locale)} · ${t(locale, 'economy.wageredInline', {

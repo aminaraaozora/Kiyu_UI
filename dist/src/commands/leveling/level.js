@@ -21,6 +21,8 @@ export default {
         const target = interaction.options.getUser('user') ?? interaction.user;
         const guildMember = interaction.options.getMember('user') ?? interaction.member;
         const info = await rankInfo(guildId, target.id);
+        const total = interaction.guild?.memberCount ?? 0;
+        const percentile = total > 0 && info.rank <= total ? Math.max(1, Math.ceil(info.rank / total * 100)) : undefined;
         const roles = guildMember ? [
             ...guildMember.roles.cache.values()
         ].filter((role)=>role.id !== guildMember.guild.id).sort((a, b)=>b.position - a.position).slice(0, ROLE_LIMIT).map((role)=>role.name) : [];
@@ -31,6 +33,9 @@ export default {
                 extension: 'png',
                 size: 256
             })),
+            background: target.banner ? await fetchAvatarBuffer(target.bannerURL({
+                size: 1024
+            }) ?? '') : null,
             level: info.level,
             rank: info.rank,
             intoLevel: info.intoLevel,
@@ -61,6 +66,7 @@ export default {
                     value: guildMember?.joinedTimestamp ? timeAgo(guildMember.joinedTimestamp, locale) : '—'
                 }
             ],
+            percentile,
             roles,
             rolesLabel: t(locale, 'card.roles')
         });
