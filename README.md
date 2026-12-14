@@ -24,7 +24,7 @@ There is **no web dashboard**, and every command runs from slash or from the gui
 | Gambling | `/slots` (3 reels, animated GIF), `/coinflip` (spinning-coin GIF), `/blackjack` (buttons, 3:2 naturals, 90s idle timeout, restart refunds) |
 | AI | Gemini 3.8 Flash by default (free tier), per-server model switch via `/ai model` (3.8 / 3.6 / 3.5 Flash-Lite / 3.1 Flash-Lite / Gemini 4 Hydrogen, plus any custom id), per-user/per-guild/global quotas, cooldown, inflight guard, conversation memory with TTL, circuit breaker, `/ai enable`, `/ai channel`, `/ai persona`, `/ai budget`, `/ai reset`, `/ai stats` |
 | Config | `/config view`, `/config locale`, `/config ai …`, `/config leveling …`, `/config economy …`, `/config logs modlog`, `/setup` |
-| Utility | `/help` (module select menu), `/info` (uptime, stats, system, changelog), `/ping`, `/stats`, `/uptime`, `/serverinfo`, `/userinfo`, `/avatar` |
+| Utility | `/help` (module select menu), `/info` (uptime, stats, system, changelog), `/background` (16:9 card art), `/ping`, `/stats`, `/uptime`, `/serverinfo`, `/userinfo`, `/avatar` |
 | Giveaways | `/giveaway create` (prize, duration, winners, channel), entry button with join/leave toggle, live entry count, `/giveaway end`, `/giveaway reroll`, `/giveaway list`; timers resume after a restart |
 | i18n | Vietnamese + English, per-guild locale, all copy in `locales/*.json` |
 | Emoji | 99 application emojis (52-card deck + Fluent 3D UI icons + Twemoji slot symbols + avatar-engraved coin face), unicode fallback |
@@ -292,12 +292,22 @@ k help
 
 #### Canvas cards for `/level` and `/profile`
 
-Both commands answer with a single 1040x660 PNG and nothing else: no embed, no text card. One
-`@napi-rs/canvas` render in `src/ui/rankImage.ts` carries everything — level, rank, avatar, XP bar,
-`Global XP` / `Chat Activity` / kcoin / activity rows, role chips and the join date.
+Both commands answer with a single 1200x760 PNG and nothing else: no embed, no text card. The art
+follows the reference layout — three cards fanned out at -6°/-12°/-18°, the member's art behind a
+translucent left panel, `lvl N` top-left, `#rank` and `top N%` top-right, a rounded-square avatar
+with a white frame, an `xp` chip inside the bar, then `Global XP` / `Chat Activity` / kcoin / join
+rows, role chips, an emoji badge row and the kcoin pill on the art side.
 
-Be Vietnam Pro (OFL) is vendored in `assets/fonts/` so Vietnamese names keep their diacritics, and
-the stat icons are drawn as vectors because emoji fonts are not guaranteed on a panel.
+`/level` is the middle card of the fan (level, XP, join date); `/profile` is the front card and adds
+kcoin, roles, the badge row and the pill.
+
+Art comes from `/background url:<link>`, which downloads the image, crops it to 16:9 and stores the
+PNG per user in Mongo (`CardBackground`). Without a stored background the member banner is used, and
+without a banner the card falls back to a gradient in the command accent.
+
+Emoji on the card are **images**, not glyphs: `src/ui/emojiImages.ts` pulls each application emoji as
+a PNG from the Discord CDN and caches it, so the badge row renders on hosts whose Skia build has no
+emoji font. Be Vietnam Pro (OFL) is vendored in `assets/fonts/` for Vietnamese names.
 
 The module is imported lazily, so a host without it still boots: `renderRankAttachment()` logs a
 warning and the command falls back to the Components V2 text card. `index.js` installs the missing

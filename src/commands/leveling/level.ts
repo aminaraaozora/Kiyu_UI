@@ -2,6 +2,7 @@ import { SlashCommandBuilder, type GuildMember } from 'discord.js';
 import { rankInfo } from '../../services/leveling/levelingService.js';
 import { levelCard } from '../../ui/cards.js';
 import { fetchAvatarBuffer, renderRankAttachment } from '../../ui/rankImage.js';
+import { getCardBackground } from '../../db/repositories/cardBackgroundRepo.js';
 import { timeAgo } from '../../ui/timeAgo.js';
 import { Colors } from '../../ui/theme.js';
 import { t } from '../../core/i18n.js';
@@ -9,7 +10,6 @@ import { gid, localeOf } from '../../core/cmdHelpers.js';
 import type { Command } from '../../types/index.js';
 
 const ACCENT = `#${Colors.leveling.toString(16).padStart(6, '0')}`;
-const ROLE_LIMIT = 3;
 
 export default {
   data: new SlashCommandBuilder()
@@ -28,19 +28,13 @@ export default {
     const total = interaction.guild?.memberCount ?? 0;
     const percentile =
       total > 0 && info.rank <= total ? Math.max(1, Math.ceil((info.rank / total) * 100)) : undefined;
-    const roles = guildMember
-      ? [...guildMember.roles.cache.values()]
-          .filter((role) => role.id !== guildMember.guild.id)
-          .sort((a, b) => b.position - a.position)
-          .slice(0, ROLE_LIMIT)
-          .map((role) => role.name)
-      : [];
-
     const attachment = await renderRankAttachment({
       displayName: target.displayName,
       handle: target.username,
       avatar: await fetchAvatarBuffer(target.displayAvatarURL({ extension: 'png', size: 256 })),
-      background: target.banner ? await fetchAvatarBuffer(target.bannerURL({ size: 1024 }) ?? '') : null,
+      background:
+        (await getCardBackground(target.id)) ??
+        (target.banner ? await fetchAvatarBuffer(target.bannerURL({ size: 1024 }) ?? '') : null),
       level: info.level,
       rank: info.rank,
       intoLevel: info.intoLevel,
@@ -62,8 +56,6 @@ export default {
         },
       ],
       percentile,
-      roles,
-      rolesLabel: t(locale, 'card.roles'),
     });
 
     if (!attachment) {

@@ -4,6 +4,8 @@ import { rankInfo } from '../../services/leveling/levelingService.js';
 import { profileCard } from '../../ui/cards.js';
 import { money } from '../../ui/emoji.js';
 import { fetchAvatarBuffer, renderRankAttachment } from '../../ui/rankImage.js';
+import { emojiImages } from '../../ui/emojiImages.js';
+import { getCardBackground } from '../../db/repositories/cardBackgroundRepo.js';
 import { timeAgo } from '../../ui/timeAgo.js';
 import { Colors } from '../../ui/theme.js';
 import { t } from '../../core/i18n.js';
@@ -38,14 +40,19 @@ export default {
                 extension: 'png',
                 size: 256
             })),
-            background: target.banner ? await fetchAvatarBuffer(target.bannerURL({
+            background: await getCardBackground(target.id) ?? (target.banner ? await fetchAvatarBuffer(target.bannerURL({
                 size: 1024
-            }) ?? '') : null,
+            }) ?? '') : null),
+            badges: await emojiImages(8),
             level: level.level,
             rank: level.rank,
             intoLevel: level.intoLevel,
             needed: level.needed,
-            pill: t(locale, 'profile.balancePill', {
+            pill: t(locale, 'card.activityValue', {
+                games: (economy?.gamesPlayed ?? 0).toLocaleString(locale),
+                streak: String(economy?.dailyStreak ?? 0)
+            }),
+            repPill: t(locale, 'profile.balancePill', {
                 amount: (economy?.balance ?? 0).toLocaleString(locale)
             }),
             barLabel: t(locale, 'card.chatActivity'),
@@ -73,12 +80,9 @@ export default {
                     })
                 },
                 {
-                    icon: 'game',
-                    label: t(locale, 'card.activity'),
-                    value: t(locale, 'card.activityValue', {
-                        games: (economy?.gamesPlayed ?? 0).toLocaleString(locale),
-                        streak: String(economy?.dailyStreak ?? 0)
-                    })
+                    icon: 'clock',
+                    label: t(locale, 'card.joined'),
+                    value: guildMember?.joinedTimestamp ? timeAgo(guildMember.joinedTimestamp, locale) : '—'
                 }
             ],
             percentile,

@@ -26,10 +26,10 @@ const base = {
 };
 
 describe('renderRankCard', () => {
-  it('draws a 1040x660 PNG', async () => {
+  it('draws a 1200x760 PNG', async () => {
     const png = await renderRankCard(base);
     expect(png.subarray(1, 4).toString()).toBe('PNG');
-    expect(size(png)).toEqual({ width: 1040, height: 660 });
+    expect(size(png)).toEqual({ width: 1200, height: 760 });
   });
 
   it('still renders without an avatar or a valid background', async () => {
@@ -39,7 +39,7 @@ describe('renderRankCard', () => {
 
   it('survives a zero-length level so the bar cannot divide by zero', async () => {
     const png = await renderRankCard({ ...base, level: 0, intoLevel: 0, needed: 0 });
-    expect(size(png).width).toBe(1040);
+    expect(size(png).width).toBe(1200);
   });
 
   it('changes the output when the level changes', async () => {

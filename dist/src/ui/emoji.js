@@ -1,9 +1,20 @@
-import { UNICODE_FALLBACK } from './theme.js';
+import { EmojiNames, UNICODE_FALLBACK } from './theme.js';
 import { logger } from '../core/logger.js';
 const cache = new Map();
 /** Replace the in-memory application-emoji cache (called at boot). */ export function setEmojiCache(entries) {
     cache.clear();
     for (const [name, entry] of Object.entries(entries))cache.set(name, entry);
+}
+/** Registered application emoji, in the canonical order used by the emoji row on cards. */ export function emojiEntries() {
+    return EmojiNames.flatMap((name)=>{
+        const entry = cache.get(name);
+        return entry ? [
+            {
+                id: entry.id,
+                animated: entry.animated
+            }
+        ] : [];
+    });
 }
 export function clearEmojiCache() {
     cache.clear();

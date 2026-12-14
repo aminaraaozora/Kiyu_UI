@@ -9,6 +9,12 @@ vi.mock('../../src/services/leveling/levelingService.js', () => ({
   levelsLeaderboard: async () => [],
   adminAdjustXp: async () => 0,
 }));
+vi.mock('../../src/db/repositories/cardBackgroundRepo.js', () => ({
+  getCardBackground: async () => null,
+  setCardBackground: async () => undefined,
+  clearCardBackground: async () => false,
+}));
+vi.mock('../../src/ui/emojiImages.js', () => ({ emojiImages: async () => [] }));
 vi.mock('../../src/db/repositories/guildConfigRepo.js', () => ({
   getConfig: async () => ({ prefix: 'k', locale: 'vi' }),
   updateConfig: async () => ({}),

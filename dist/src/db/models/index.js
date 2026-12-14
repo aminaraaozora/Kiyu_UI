@@ -8,3 +8,4 @@ export { PendingBetModel } from './PendingBet.js';
 export { EmojiAssetModel } from './EmojiAsset.js';
 export { GiveawayModel } from './Giveaway.js';
 export { StickyModel } from './Sticky.js';
+export { CardBackgroundModel } from './CardBackground.js';
