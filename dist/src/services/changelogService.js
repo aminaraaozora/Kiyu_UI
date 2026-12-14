@@ -22,7 +22,11 @@ async function notes() {
  * Read the live history so `/info` follows a push without a rebuild. The panel only
  * pulls code, so the generated file alone would freeze at whatever the bundle shipped.
  */ async function readGitLog(limit) {
-    const { stdout } = await run('git', [
+    const { stdout } = await run('git', // Panels run the process as a different user than the checkout owner, which git
+    // otherwise rejects as "dubious ownership".
+    [
+        '-c',
+        'safe.directory=*',
         'log',
         '-n',
         String(limit),
@@ -30,7 +34,8 @@ async function notes() {
         '--date=short'
     ], {
         cwd: process.cwd(),
-        encoding: 'utf8'
+        encoding: 'utf8',
+        timeout: 3000
     });
     const translated = await notes();
     return stdout.split('\x1e').filter((chunk)=>chunk.trim().length > 0).map((chunk)=>{

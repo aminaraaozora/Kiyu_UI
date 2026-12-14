@@ -31,8 +31,10 @@ async function notes(): Promise<Record<string, string>> {
 async function readGitLog(limit: number): Promise<ChangelogEntry[]> {
   const { stdout } = await run(
     'git',
-    ['log', '-n', String(limit), '--pretty=format:%h%x1f%ad%x1f%s%x1f%b%x1e', '--date=short'],
-    { cwd: process.cwd(), encoding: 'utf8' },
+    // Panels run the process as a different user than the checkout owner, which git
+    // otherwise rejects as "dubious ownership".
+    ['-c', 'safe.directory=*', 'log', '-n', String(limit), '--pretty=format:%h%x1f%ad%x1f%s%x1f%b%x1e', '--date=short'],
+    { cwd: process.cwd(), encoding: 'utf8', timeout: 3000 },
   );
   const translated = await notes();
   return stdout

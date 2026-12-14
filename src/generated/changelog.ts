@@ -7,6 +7,7 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
+  { hash: '02a2849', date: '2026-12-14', vi: "nền banner + thứ hạng server trên card, /info đọc changelog trực tiếp", en: "banner backdrop and server standing on the card, live /info changelog" },
   { hash: '85f273a', date: '2026-12-14', vi: "một ảnh canvas duy nhất, không embed", en: "one canvas image per profile, no embed around it" },
   { hash: '01c0dce', date: '2026-12-14', vi: "tự cài canvas từ index.js khi panel thiếu dependency", en: "install the optional canvas module from index.js" },
   { hash: '426513d', date: '2026-12-14', vi: "bật lại card canvas, import lazy + hook cài dependency cho panel", en: "bring back canvas cards with a lazy import and a panel deploy hook" },
@@ -21,5 +22,4 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   { hash: '16ec1aa', date: '2026-12-13', vi: "rút gọn card /info", en: "trim the card to the plain information layout" },
   { hash: 'bd28ad5', date: '2026-12-13', vi: "thêm lệnh /info", en: "add /info card with uptime, stats, system and changelog" },
   { hash: '9af8944', date: '2026-12-13', vi: "viết tắt cho mọi lệnh (kbj, ks, kd…)", en: "short aliases for every command" },
-  { hash: '51ebf5f', date: '2026-12-13', vi: "card lỗi tự xoá sau 10 giây", en: "let error cards and prefix hints expire after 10s" },
 ];
