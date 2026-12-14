@@ -7,6 +7,11 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
+  { hash: '015b42e', date: '2026-12-14', vi: "Revert \"chore: drop the canvas dependency after the revert\"", en: "Revert \"chore: drop the canvas dependency after the revert\"" },
+  { hash: '8981e18', date: '2026-12-14', vi: "bỏ dependency canvas sau khi revert", en: "drop the canvas dependency after the revert" },
+  { hash: '17e3f76', date: '2026-12-14', vi: "Revert \"feat(ui): draw /level and /profile with canvas instead of text cards\"", en: "Revert \"feat(ui): draw /level and /profile with canvas instead of text cards\"" },
+  { hash: '49c8c1d', date: '2026-12-14', vi: "vẽ card /level và /profile bằng canvas", en: "draw /level and /profile with canvas instead of text cards" },
+  { hash: 'e28274e', date: '2026-12-14', vi: "làm lại /level và /profile, gộp /rank vào /level", en: "remaster /level and /profile, fold /rank into /level" },
   { hash: '62c330d', date: '2026-12-13', vi: "avatar nhỏ + timestamp Discord + changelog tự sinh", en: "small author avatar, Discord timestamps, generated changelog" },
   { hash: '00237a1', date: '2026-12-13', vi: "link commit + avatar GitHub ở footer", en: "link changelog commits and show the repo avatar in the footer" },
   { hash: '1222845', date: '2026-12-13', vi: "bỏ link invite, đổi credit", en: "drop the invite link and credit aminaraaozora" },
@@ -17,9 +22,4 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   { hash: '4efffef', date: '2026-12-12', vi: "emoji Fluent 3D cho toàn bộ icon", en: "Fluent 3D artwork for every non-gambling icon" },
   { hash: '39cc109', date: '2026-12-12', vi: "prefix trả lời tức thì, không còn ⏳", en: "answer without the placeholder round trip" },
   { hash: 'da086e0', date: '2026-12-12', vi: "prefix không phân biệt hoa/thường", en: "match the prefix case-insensitively and answer wrong-prefix messages" },
-  { hash: 'f546579', date: '2026-12-12', vi: "emoji phóng to lấp đầy khung 128px", en: "grow every emoji to fill its canvas" },
-  { hash: '0b01b4c', date: '2026-12-12', vi: "treat emojis missing from the db as stale", en: "treat emojis missing from the db as stale" },
-  { hash: '0ea5be1', date: '2026-12-12', vi: "run the art re-upload in the background", en: "run the art re-upload in the background" },
-  { hash: 'd1396bc', date: '2026-12-12', vi: "re-upload artwork when the art version changes", en: "re-upload artwork when the art version changes" },
-  { hash: '1f5dec1', date: '2026-12-12', vi: "OwO-style card layout with readable card emoji", en: "OwO-style card layout with readable card emoji" },
 ];

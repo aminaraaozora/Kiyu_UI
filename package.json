@@ -33,6 +33,7 @@
   },
   "dependencies": {
     "@google/genai": "^3.9.0",
+    "@napi-rs/canvas": "^1.2.1",
     "discord.js": "^14.28.1",
     "dotenv": "^16.4.7",
     "mongoose": "^8.24.13",

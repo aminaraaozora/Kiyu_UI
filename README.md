@@ -290,6 +290,17 @@ k help
 ```
 
 
+#### Canvas cards for `/level` and `/profile`
+
+Both commands render a PNG with `@napi-rs/canvas` (prebuilt binaries, no system libs) and send it as
+an attachment inside the Components V2 card. The artwork lives in `src/ui/rankImage.ts`; the font is
+Be Vietnam Pro (OFL, vendored in `assets/fonts/`) so Vietnamese names keep their diacritics.
+
+The module is imported lazily, so a host without it still boots: `renderRankAttachment()` logs a
+warning and the command falls back to the text-only card. `.wispbyte/deploy.sh` runs
+`npm install --omit=dev --include=optional` on restart when the dependency is missing, and never
+blocks the boot if the install fails.
+
 #### `/info` and the changelog
 
 `/info` is a plain embed (the only command that does not use a Components V2 card) so the footer can

@@ -16,9 +16,9 @@ vi.mock('../../src/db/repositories/economyRepo.js', () => ({
   }),
 }));
 
-async function render(): Promise<string> {
+async function render(): Promise<{ payload: string; files: unknown[] }> {
   const command = (await import('../../src/commands/economy/profile.js')).default;
-  const edited: unknown[] = [];
+  const edited: any[] = [];
   const role = (id: string, position: number) => ({ id, position });
   await command.execute({
     deferReply: async () => undefined,
@@ -40,24 +40,22 @@ async function render(): Promise<string> {
     },
     options: { getUser: () => null, getMember: () => null },
   } as never);
-  return JSON.stringify(edited[0]);
+  return { payload: JSON.stringify(edited[0]), files: edited[0].files ?? [] };
 }
 
 describe('/profile', () => {
-  it('shows the level header, kcoin, activity and roles on one card', async () => {
-    const body = await render();
-    expect(body).toContain('Hồ sơ');
-    expect(body).toContain('lvl 42');
-    expect(body).toContain('jigenator');
-    expect(body).toContain('#7');
-    expect(body).toContain('1.234.567');
-    expect(body).toContain('421');
-    expect(body).toContain('<@&r1>');
-    expect(body).toContain('<t:1700000000:R>');
+  it('attaches the canvas card and keeps activity, roles and the join date in text', async () => {
+    const { payload, files } = await render();
+    expect(files).toHaveLength(1);
+    expect(payload).toContain('attachment://rank.png');
+    expect(payload).toContain('Hồ sơ');
+    expect(payload).toContain('421');
+    expect(payload).toContain('<@&r1>');
+    expect(payload).toContain('<t:1700000000:R>');
   });
 
   it('hides the server role everyone already has', async () => {
-    const body = await render();
-    expect(body).not.toContain('<@&g1>');
+    const { payload } = await render();
+    expect(payload).not.toContain('<@&g1>');
   });
 });
