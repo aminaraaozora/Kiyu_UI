@@ -14,7 +14,7 @@ vi.mock('../../src/db/repositories/guildConfigRepo.js', () => ({
   invalidateConfig: () => undefined,
 }));
 
-function interaction(options: { url?: string; reset?: boolean }) {
+function interaction(options: { url?: string; reset?: boolean; file?: { url: string; contentType: string } }) {
   const edited: { components?: unknown[]; files?: unknown[] }[] = [];
   return {
     edited,
@@ -28,6 +28,7 @@ function interaction(options: { url?: string; reset?: boolean }) {
       options: {
         getString: (name: string) => (name === 'url' ? (options.url ?? null) : null),
         getBoolean: (name: string) => (name === 'reset' ? (options.reset ?? null) : null),
+        getAttachment: (name: string) => (name === 'file' ? (options.file ?? null) : null),
       },
     },
   };
@@ -58,6 +59,33 @@ describe('/background', () => {
     vi.stubGlobal('fetch', async () => new Response('nope', { headers: { 'content-type': 'text/html' } }));
     const command = (await import('../../src/commands/utility/background.js')).default;
     const { handler, edited } = interaction({ url: 'https://example.com/page' });
+
+    await command.execute(handler as never);
+
+    expect(setBackground).not.toHaveBeenCalled();
+    expect(JSON.stringify(edited[0])).toContain('not-an-image');
+  });
+
+  it('accepts an attached image file', async () => {
+    setBackground.mockClear();
+    vi.stubGlobal('fetch', async () => new Response(PNG_1PX, { headers: { 'content-type': 'image/png' } }));
+    const command = (await import('../../src/commands/utility/background.js')).default;
+    const { handler, edited } = interaction({
+      file: { url: 'https://cdn.discordapp.com/attachments/1/2/art.png', contentType: 'image/png' },
+    });
+
+    await command.execute(handler as never);
+
+    expect(setBackground).toHaveBeenCalledTimes(1);
+    expect(edited[0]?.files).toHaveLength(1);
+  });
+
+  it('rejects a non-image attachment', async () => {
+    setBackground.mockClear();
+    const command = (await import('../../src/commands/utility/background.js')).default;
+    const { handler, edited } = interaction({
+      file: { url: 'https://cdn.discordapp.com/attachments/1/2/notes.txt', contentType: 'text/plain' },
+    });
 
     await command.execute(handler as never);
 

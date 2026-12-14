@@ -3,8 +3,8 @@ import { defineModel } from './define.js';
 
 export interface CardBackgroundShape {
   userId: string;
-  /** Already cropped to 16:9 and re-encoded, so rendering never re-downloads. */
-  image: Buffer;
+  /** Base64 PNG already cropped to 16:9, so rendering never re-downloads. */
+  image: string;
   sourceUrl: string;
   updatedAt: Date;
 }
@@ -12,7 +12,7 @@ export interface CardBackgroundShape {
 const CardBackgroundSchema = new Schema(
   {
     userId: { type: String, required: true, unique: true },
-    image: { type: Buffer, required: true },
+    image: { type: String, required: true },
     sourceUrl: { type: String, required: true },
   },
   { timestamps: true },

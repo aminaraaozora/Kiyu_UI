@@ -29,20 +29,24 @@ export default {
   data: new SlashCommandBuilder()
     .setName('background')
     .setDescription('Đặt ảnh nền cho card /level và /profile (tự cắt 16:9)')
-    .addStringOption((o) => o.setName('url').setDescription('Link ảnh (http/https)'))
+    .addAttachmentOption((o) => o.setName('file').setDescription('Ảnh đính kèm (png/jpg/webp)'))
+    .addStringOption((o) => o.setName('url').setDescription('Hoặc link ảnh (http/https)'))
     .addBooleanOption((o) => o.setName('reset').setDescription('Xoá ảnh nền đã đặt')),
   aliases: ['bg'],
   async execute(interaction) {
     await interaction.deferReply();
     const locale = await localeOf(interaction);
     const reset = interaction.options.getBoolean('reset') ?? false;
+    const file = interaction.options.getAttachment('file');
     const url = interaction.options.getString('url');
+
+    const title = `${emo('star')} ${t(locale, 'utility.background.title')}`;
 
     if (reset) {
       const removed = await clearCardBackground(interaction.user.id);
       await interaction.editReply(
         card({
-          title: `${emo('star')} ${t(locale, 'utility.background.title')}`,
+          title,
           color: Colors.leveling,
           lines: [t(locale, removed ? 'utility.background.cleared' : 'utility.background.none')],
         }),
@@ -50,33 +54,27 @@ export default {
       return;
     }
 
-    if (!url) {
+    if (!file && !url) {
       await interaction.editReply(
-        card({
-          title: `${emo('star')} ${t(locale, 'utility.background.title')}`,
-          color: Colors.leveling,
-          lines: [t(locale, 'utility.background.usage')],
-        }),
+        card({ title, color: Colors.leveling, lines: [t(locale, 'utility.background.usage')] }),
       );
       return;
     }
 
     try {
-      const image = await normalizeBackground(await download(url));
-      await setCardBackground(interaction.user.id, image, url);
+      if (file && file.contentType && !file.contentType.startsWith('image/')) throw new Error('not-an-image');
+      const source = file?.url ?? url!;
+      const image = await normalizeBackground(await download(source));
+      await setCardBackground(interaction.user.id, image, source);
       await interaction.editReply({
-        ...card({
-          title: `${emo('star')} ${t(locale, 'utility.background.title')}`,
-          color: Colors.leveling,
-          lines: [t(locale, 'utility.background.saved')],
-        }),
+        ...card({ title, color: Colors.leveling, lines: [t(locale, 'utility.background.saved')] }),
         files: [new AttachmentBuilder(image, { name: 'background.png' })],
       });
     } catch (err) {
       const reason = err instanceof Error ? err.message : 'unknown';
       await interaction.editReply(
         card({
-          title: `${emo('star')} ${t(locale, 'utility.background.title')}`,
+          title,
           color: Colors.error,
           lines: [t(locale, 'utility.background.failed', { reason })],
         }),

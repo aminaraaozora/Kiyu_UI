@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { AttachmentBuilder } from 'discord.js';
 import type { SKRSContext2D } from '@napi-rs/canvas';
 import { logger } from '../core/logger.js';
+import { plain } from './plainText.js';
 
 type CanvasModule = typeof import('@napi-rs/canvas');
 
@@ -214,6 +215,16 @@ export async function renderRankCard(input: RankImageInput): Promise<Buffer> {
   const { createCanvas, loadImage } = canvasModule;
   ensureFonts(canvasModule.GlobalFonts);
 
+  const displayName = plain(input.displayName) || input.displayName;
+  const handle = plain(input.handle);
+  const pill = plain(input.pill);
+  const barLabel = plain(input.barLabel);
+  const caption = plain(input.caption);
+  const footer = input.footer ? plain(input.footer) : undefined;
+  const repPill = input.repPill ? plain(input.repPill) : undefined;
+  const roles = (input.roles ?? []).map(plain).filter((role) => role.length > 0);
+  const rows = input.rows.map((row) => ({ ...row, label: plain(row.label), value: plain(row.value) }));
+
   const stacked = input.variant !== 'profile';
   const width = stacked ? CARD_W + 160 : CARD_W + 40;
   const height = stacked ? CARD_H + 140 : CARD_H + 40;
@@ -285,10 +296,10 @@ export async function renderRankCard(input: RankImageInput): Promise<Buffer> {
       ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(input.displayName.slice(0, 1).toUpperCase(), avatarX + avatarSize / 2, avatarY + avatarSize / 2 + 4);
+      ctx.fillText(displayName.slice(0, 1).toUpperCase(), avatarX + avatarSize / 2, avatarY + avatarSize / 2 + 4);
     }
 
-    drawPill(ctx, avatarX, avatarY + avatarSize + 18, input.pill);
+    drawPill(ctx, avatarX, avatarY + avatarSize + 18, pill);
 
     const columnX = 204;
     const columnRight = CARD_W - 40;
@@ -298,11 +309,11 @@ export async function renderRankCard(input: RankImageInput): Promise<Buffer> {
     ctx.textBaseline = 'alphabetic';
     ctx.font = `700 28px "${FONT_FAMILY}"`;
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(truncate(ctx, input.displayName, 420), columnX, 132);
+    ctx.fillText(truncate(ctx, displayName, 420), columnX, 132);
 
     ctx.font = `500 16px "${FONT_FAMILY}"`;
     ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-    ctx.fillText(truncate(ctx, `@${input.handle}`, 420), columnX, 160);
+    ctx.fillText(truncate(ctx, `@${handle}`, 420), columnX, 160);
 
     const barY = 176;
     const barH = 26;
@@ -331,15 +342,15 @@ export async function renderRankCard(input: RankImageInput): Promise<Buffer> {
     ctx.textBaseline = 'alphabetic';
     ctx.font = `600 15px "${FONT_FAMILY}"`;
     ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-    ctx.fillText(truncate(ctx, input.barLabel, 220), columnX, 224);
+    ctx.fillText(truncate(ctx, barLabel, 220), columnX, 224);
 
     ctx.textAlign = 'right';
     ctx.font = `500 13px "${FONT_FAMILY}"`;
     ctx.fillStyle = 'rgba(255, 255, 255, 0.58)';
-    ctx.fillText(truncate(ctx, input.caption, 240), columnX + barW, 224);
+    ctx.fillText(truncate(ctx, caption, 240), columnX + barW, 224);
 
     ctx.textBaseline = 'middle';
-    input.rows.slice(0, 4).forEach((row, index) => {
+    rows.slice(0, 4).forEach((row, index) => {
       const y = 266 + index * 40;
       fillRounded(ctx, columnX, y - 15, 30, 30, 15, 'rgba(255, 255, 255, 0.14)');
       drawIcon(ctx, row.icon, columnX + 15, y, '#ffffff');
@@ -353,20 +364,20 @@ export async function renderRankCard(input: RankImageInput): Promise<Buffer> {
       ctx.fillText(truncate(ctx, row.value, 190), columnX + 330, y + 1);
     });
 
-    if (input.repPill) {
+    if (repPill) {
       ctx.font = `600 16px "${FONT_FAMILY}"`;
-      const pillW = ctx.measureText(input.repPill).width + 28;
-      drawPill(ctx, columnRight - pillW, 258, input.repPill, 34);
+      const pillW = ctx.measureText(repPill).width + 28;
+      drawPill(ctx, columnRight - pillW, 258, repPill, 34);
     }
 
-    if (input.roles && input.roles.length > 0) {
+    if (roles.length > 0) {
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
       ctx.font = `600 13px "${FONT_FAMILY}"`;
       ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
       ctx.fillText(input.rolesLabel ?? 'roles', columnRight - 300, 320);
 
-      input.roles.slice(0, 3).forEach((role, index) => {
+      roles.slice(0, 3).forEach((role, index) => {
         const y = 330 + index * 32;
         ctx.font = `600 13px "${FONT_FAMILY}"`;
         const label = truncate(ctx, role, 240);
@@ -385,16 +396,16 @@ export async function renderRankCard(input: RankImageInput): Promise<Buffer> {
       const gap = 9;
       const startX = columnX;
       drawn.forEach((image, index) => {
-        ctx.drawImage(image as never, startX + index * (size + gap), CARD_H - 62, size, size);
+        ctx.drawImage(image as never, startX + index * (size + gap), CARD_H - 104, size, size);
       });
     }
 
-    if (input.footer) {
+    if (footer) {
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
       ctx.font = `500 13px "${FONT_FAMILY}"`;
       ctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
-      ctx.fillText(truncate(ctx, input.footer, 520), columnX, CARD_H - 26);
+      ctx.fillText(truncate(ctx, footer, 520), columnX, CARD_H - 26);
     }
   };
 

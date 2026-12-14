@@ -7,7 +7,7 @@ const CardBackgroundSchema = new Schema({
         unique: true
     },
     image: {
-        type: Buffer,
+        type: String,
         required: true
     },
     sourceUrl: {

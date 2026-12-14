@@ -301,13 +301,17 @@ icon rows, a pill, and a row of custom emoji.
   card itself -3°.
 - `/profile` (1000x580) is one flat card with no cards behind it, adding kcoin, roles and the pill.
 
-Art comes from `/background url:<link>`, which downloads the image, crops it to 16:9 and stores the
-PNG per user in Mongo (`CardBackground`). Without a stored background the member banner is used, and
+Art comes from `/background file:<attachment>` or `/background url:<link>`, which fetches the image,
+crops it to 16:9 and stores it as base64 per user in Mongo (`CardBackground`) — base64 rather than a
+BSON Binary so a lean read always returns something the renderer can decode. Without a stored background the member banner is used, and
 without a banner the card falls back to a gradient in the command accent.
 
 Emoji on the card are **images**, not glyphs: `src/ui/emojiImages.ts` pulls each application emoji as
 a PNG from the Discord CDN and caches it, so the badge row renders on hosts whose Skia build has no
 emoji font. Be Vietnam Pro (OFL) is vendored in `assets/fonts/` for Vietnamese names.
+
+Text is passed through `plain()` (`src/ui/plainText.ts`) first: role names such as
+`<:crown:123> | Owner` and unicode emoji would otherwise be drawn literally on the canvas.
 
 The module is imported lazily, so a host without it still boots: `renderRankAttachment()` logs a
 warning and the command falls back to the Components V2 text card. `index.js` installs the missing

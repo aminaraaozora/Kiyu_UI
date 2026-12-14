@@ -2,7 +2,6 @@ import { SlashCommandBuilder } from 'discord.js';
 import { getMember } from '../../db/repositories/economyRepo.js';
 import { rankInfo } from '../../services/leveling/levelingService.js';
 import { profileCard } from '../../ui/cards.js';
-import { money } from '../../ui/emoji.js';
 import { fetchAvatarBuffer, renderRankAttachment } from '../../ui/rankImage.js';
 import { emojiImages } from '../../ui/emojiImages.js';
 import { getCardBackground } from '../../db/repositories/cardBackgroundRepo.js';
@@ -86,8 +85,8 @@ export default {
             variant: 'profile',
             roles,
             rolesLabel: t(locale, 'card.roles'),
-            footer: guildMember?.joinedTimestamp ? `${t(locale, 'card.joined')} ${timeAgo(guildMember.joinedTimestamp, locale)} · ${t(locale, 'economy.wageredInline', {
-                amount: money(economy?.totalWagered ?? 0, locale).replace(/\*\*/g, '')
+            footer: guildMember?.joinedTimestamp ? `${t(locale, 'card.joined')} ${timeAgo(guildMember.joinedTimestamp, locale)} · ${t(locale, 'card.wagered', {
+                amount: (economy?.totalWagered ?? 0).toLocaleString(locale)
             })}` : undefined
         });
         if (!attachment) {
