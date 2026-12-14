@@ -7,6 +7,7 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
+  { hash: '51c72aa', date: '2026-12-14', vi: "card xoay fan-out, nền ảnh 16:9 tự chọn, emoji dạng ảnh", en: "fanned card art with custom 16:9 backgrounds and image emoji" },
   { hash: 'b6b8b8b', date: '2026-12-14', vi: "cho git log chạy được khi panel chạy dưới user khác", en: "let git log run on panel checkouts owned by another user" },
   { hash: '02a2849', date: '2026-12-14', vi: "nền banner + thứ hạng server trên card, /info đọc changelog trực tiếp", en: "banner backdrop and server standing on the card, live /info changelog" },
   { hash: '85f273a', date: '2026-12-14', vi: "một ảnh canvas duy nhất, không embed", en: "one canvas image per profile, no embed around it" },
@@ -21,5 +22,4 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   { hash: '00237a1', date: '2026-12-13', vi: "link commit + avatar GitHub ở footer", en: "link changelog commits and show the repo avatar in the footer" },
   { hash: '1222845', date: '2026-12-13', vi: "bỏ link invite, đổi credit", en: "drop the invite link and credit aminaraaozora" },
   { hash: '16ec1aa', date: '2026-12-13', vi: "rút gọn card /info", en: "trim the card to the plain information layout" },
-  { hash: 'bd28ad5', date: '2026-12-13', vi: "thêm lệnh /info", en: "add /info card with uptime, stats, system and changelog" },
 ];

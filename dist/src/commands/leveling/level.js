@@ -2,6 +2,7 @@ import { SlashCommandBuilder } from 'discord.js';
 import { rankInfo } from '../../services/leveling/levelingService.js';
 import { levelCard } from '../../ui/cards.js';
 import { fetchAvatarBuffer, renderRankAttachment } from '../../ui/rankImage.js';
+import { emojiImages } from '../../ui/emojiImages.js';
 import { getCardBackground } from '../../db/repositories/cardBackgroundRepo.js';
 import { timeAgo } from '../../ui/timeAgo.js';
 import { Colors } from '../../ui/theme.js';
@@ -21,8 +22,6 @@ export default {
         const target = interaction.options.getUser('user') ?? interaction.user;
         const guildMember = interaction.options.getMember('user') ?? interaction.member;
         const info = await rankInfo(guildId, target.id);
-        const total = interaction.guild?.memberCount ?? 0;
-        const percentile = total > 0 && info.rank <= total ? Math.max(1, Math.ceil(info.rank / total * 100)) : undefined;
         const attachment = await renderRankAttachment({
             displayName: target.displayName,
             handle: target.username,
@@ -63,7 +62,8 @@ export default {
                     value: guildMember?.joinedTimestamp ? timeAgo(guildMember.joinedTimestamp, locale) : '—'
                 }
             ],
-            percentile
+            variant: 'level',
+            badges: await emojiImages(8)
         });
         if (!attachment) {
             await interaction.editReply(levelCard({

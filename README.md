@@ -292,14 +292,14 @@ k help
 
 #### Canvas cards for `/level` and `/profile`
 
-Both commands answer with a single 1200x760 PNG and nothing else: no embed, no text card. The art
-follows the reference layout — three cards fanned out at -6°/-12°/-18°, the member's art behind a
-translucent left panel, `lvl N` top-left, `#rank` and `top N%` top-right, a rounded-square avatar
-with a white frame, an `xp` chip inside the bar, then `Global XP` / `Chat Activity` / kcoin / join
-rows, role chips, an emoji badge row and the kcoin pill on the art side.
+Both commands answer with a single PNG and nothing else: no embed, no text card. The style follows
+the reference art: member art full-bleed under a soft scrim, `lvl N` top-left, `#rank` top-right, a
+rounded-square avatar with a white frame, an `xp` chip and right-aligned numbers inside the bar, then
+icon rows, a pill, and a row of custom emoji.
 
-`/level` is the middle card of the fan (level, XP, join date); `/profile` is the front card and adds
-kcoin, roles, the badge row and the pill.
+- `/level` (1120x680) fans two cards behind the art — gold and blue, rotated -6°/-9° — and tilts the
+  card itself -3°.
+- `/profile` (1000x580) is one flat card with no cards behind it, adding kcoin, roles and the pill.
 
 Art comes from `/background url:<link>`, which downloads the image, crops it to 16:9 and stores the
 PNG per user in Mongo (`CardBackground`). Without a stored background the member banner is used, and
