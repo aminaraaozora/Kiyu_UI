@@ -18,11 +18,11 @@ vi.mock('../../src/db/repositories/economyRepo.js', () => ({
 
 async function render(): Promise<{ payload: string; files: unknown[] }> {
   const command = (await import('../../src/commands/economy/profile.js')).default;
-  const edited: any[] = [];
+  const edited: { files?: unknown[] }[] = [];
   const role = (id: string, position: number) => ({ id, position });
   await command.execute({
     deferReply: async () => undefined,
-    editReply: async (payload: unknown) => {
+    editReply: async (payload: { files?: unknown[] }) => {
       edited.push(payload);
     },
     guildId: 'g1',
@@ -40,7 +40,7 @@ async function render(): Promise<{ payload: string; files: unknown[] }> {
     },
     options: { getUser: () => null, getMember: () => null },
   } as never);
-  return { payload: JSON.stringify(edited[0]), files: edited[0].files ?? [] };
+  return { payload: JSON.stringify(edited[0]), files: edited[0]?.files ?? [] };
 }
 
 describe('/profile', () => {

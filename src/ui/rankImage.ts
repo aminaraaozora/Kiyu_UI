@@ -89,7 +89,7 @@ function truncate(ctx: SKRSContext2D, text: string, maxWidth: number): string {
   return `${out}…`;
 }
 
-function pill(ctx: SKRSContext2D, x: number, y: number, text: string, accent: string): number {
+function pill(ctx: SKRSContext2D, x: number, y: number, text: string): number {
   ctx.font = `600 20px "${FONT_FAMILY}"`;
   const padX = 18;
   const w = ctx.measureText(text).width + padX * 2;
@@ -169,7 +169,7 @@ export async function renderRankCard(input: RankImageInput): Promise<Buffer> {
   if (input.pill) {
     ctx.font = `600 20px "${FONT_FAMILY}"`;
     const pillWidth = ctx.measureText(input.pill).width + 36;
-    pill(ctx, cx - pillWidth / 2, cy + radius + 24, input.pill, input.accent);
+    pill(ctx, cx - pillWidth / 2, cy + radius + 24, input.pill);
   }
 
   // Headline block.

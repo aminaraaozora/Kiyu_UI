@@ -59,7 +59,7 @@ function truncate(ctx, text, maxWidth) {
     while(out.length > 1 && ctx.measureText(`${out}…`).width > maxWidth)out = out.slice(0, -1);
     return `${out}…`;
 }
-function pill(ctx, x, y, text, accent) {
+function pill(ctx, x, y, text) {
     ctx.font = `600 20px "${FONT_FAMILY}"`;
     const padX = 18;
     const w = ctx.measureText(text).width + padX * 2;
@@ -133,7 +133,7 @@ export async function renderRankCard(input) {
     if (input.pill) {
         ctx.font = `600 20px "${FONT_FAMILY}"`;
         const pillWidth = ctx.measureText(input.pill).width + 36;
-        pill(ctx, cx - pillWidth / 2, cy + radius + 24, input.pill, input.accent);
+        pill(ctx, cx - pillWidth / 2, cy + radius + 24, input.pill);
     }
     // Headline block.
     const left = 232;

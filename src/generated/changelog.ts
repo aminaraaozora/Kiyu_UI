@@ -7,6 +7,7 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
+  { hash: '426513d', date: '2026-12-14', vi: "bật lại card canvas, import lazy + hook cài dependency cho panel", en: "bring back canvas cards with a lazy import and a panel deploy hook" },
   { hash: '015b42e', date: '2026-12-14', vi: "Revert \"chore: drop the canvas dependency after the revert\"", en: "Revert \"chore: drop the canvas dependency after the revert\"" },
   { hash: '8981e18', date: '2026-12-14', vi: "bỏ dependency canvas sau khi revert", en: "drop the canvas dependency after the revert" },
   { hash: '17e3f76', date: '2026-12-14', vi: "Revert \"feat(ui): draw /level and /profile with canvas instead of text cards\"", en: "Revert \"feat(ui): draw /level and /profile with canvas instead of text cards\"" },
@@ -21,5 +22,4 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   { hash: '51ebf5f', date: '2026-12-13', vi: "card lỗi tự xoá sau 10 giây", en: "let error cards and prefix hints expire after 10s" },
   { hash: '4efffef', date: '2026-12-12', vi: "emoji Fluent 3D cho toàn bộ icon", en: "Fluent 3D artwork for every non-gambling icon" },
   { hash: '39cc109', date: '2026-12-12', vi: "prefix trả lời tức thì, không còn ⏳", en: "answer without the placeholder round trip" },
-  { hash: 'da086e0', date: '2026-12-12', vi: "prefix không phân biệt hoa/thường", en: "match the prefix case-insensitively and answer wrong-prefix messages" },
 ];
