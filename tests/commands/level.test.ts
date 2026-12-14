@@ -20,9 +20,9 @@ vi.mock('../../src/db/repositories/guildConfigRepo.js', () => ({
   invalidateConfig: () => undefined,
 }));
 
-async function render(): Promise<string> {
+async function render(): Promise<{ payload: string; files: unknown[] }> {
   const command = (await import('../../src/commands/leveling/level.js')).default;
-  const edited: unknown[] = [];
+  const edited: any[] = [];
   await command.execute({
     deferReply: async () => undefined,
     editReply: async (payload: unknown) => {
@@ -38,21 +38,15 @@ async function render(): Promise<string> {
     },
     options: { getUser: () => null },
   } as never);
-  return JSON.stringify(edited[0]);
+  return { payload: JSON.stringify(edited[0]), files: edited[0].files ?? [] };
 }
 
 describe('/level', () => {
-  it('merges the old /rank card: level, handle, rank, XP bar and totals', async () => {
-    const body = await render();
-    expect(body).toContain('lvl 19');
-    expect(body).toContain('Dabido');
-    expect(body).toContain('jigenator');
-    expect(body).toContain('#3');
-    expect(body).toContain('377,663 / 420,000');
-    expect(body).toContain('42,337');
-    expect(body).toContain('top 3%');
-    expect(body).toContain('12,345');
-    expect(body).toContain('2,100,000');
+  it('sends the canvas card as an attachment inside the Components V2 message', async () => {
+    const { payload, files } = await render();
+    expect(files).toHaveLength(1);
+    expect(payload).toContain('attachment://rank.png');
+    expect(payload).toContain('top 3%');
   });
 
   it('keeps /rank as an alias so old muscle memory still works', async () => {
