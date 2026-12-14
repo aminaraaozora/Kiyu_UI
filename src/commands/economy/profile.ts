@@ -1,22 +1,22 @@
-import { MediaGalleryBuilder, SlashCommandBuilder, type GuildMember } from 'discord.js';
+import { SlashCommandBuilder, type GuildMember } from 'discord.js';
 import { getMember } from '../../db/repositories/economyRepo.js';
 import { rankInfo } from '../../services/leveling/levelingService.js';
 import { profileCard } from '../../ui/cards.js';
-import { card, text } from '../../ui/cv2.js';
-import { emo, money } from '../../ui/emoji.js';
+import { money } from '../../ui/emoji.js';
 import { fetchAvatarBuffer, renderRankAttachment } from '../../ui/rankImage.js';
+import { timeAgo } from '../../ui/timeAgo.js';
 import { Colors } from '../../ui/theme.js';
 import { t } from '../../core/i18n.js';
 import { gid, localeOf } from '../../core/cmdHelpers.js';
 import type { Command } from '../../types/index.js';
 
-const ROLE_LIMIT = 4;
+const ROLE_LIMIT = 3;
 const ACCENT = `#${Colors.economy.toString(16).padStart(6, '0')}`;
 
 export default {
   data: new SlashCommandBuilder()
     .setName('profile')
-    .setDescription('Hồ sơ: cấp độ, kcoin, vai trò')
+    .setDescription('Hồ sơ: cấp độ, kcoin, hoạt động và vai trò')
     .addUserOption((o) => o.setName('user').setDescription('Thành viên cần xem')),
   aliases: ['pr'],
   async execute(interaction) {
@@ -31,15 +31,13 @@ export default {
       rankInfo(guildId, target.id),
     ]);
 
-    const total = interaction.guild?.memberCount ?? 0;
-    const percentile =
-      total > 0 && level.rank <= total ? Math.max(1, Math.ceil((level.rank / total) * 100)) : undefined;
+    const economy = member?.economy;
     const roles = guildMember
       ? [...guildMember.roles.cache.values()]
           .filter((role) => role.id !== guildMember.guild.id)
           .sort((a, b) => b.position - a.position)
           .slice(0, ROLE_LIMIT)
-          .map((role) => `<@&${role.id}>`)
+          .map((role) => role.name)
       : [];
 
     const attachment = await renderRankAttachment({
@@ -50,59 +48,57 @@ export default {
       rank: level.rank,
       intoLevel: level.intoLevel,
       needed: level.needed,
-      barLabel: t(locale, 'level.barLabel'),
+      pill: t(locale, 'profile.balancePill', { amount: (economy?.balance ?? 0).toLocaleString(locale) }),
+      barLabel: t(locale, 'card.chatActivity'),
       caption: t(locale, 'level.toNext', {
         xp: Math.max(0, level.needed - level.intoLevel).toLocaleString(locale),
         level: level.level + 1,
       }),
-      pill: t(locale, 'profile.balancePill', { amount: (member?.economy.balance ?? 0).toLocaleString(locale) }),
       accent: ACCENT,
+      rows: [
+        { icon: 'xp', label: t(locale, 'card.globalXp'), value: level.xp.toLocaleString(locale) },
+        { icon: 'chat', label: t(locale, 'card.chatActivity'), value: level.messages.toLocaleString(locale) },
+        {
+          icon: 'coin',
+          label: t(locale, 'card.kcoin'),
+          value: t(locale, 'card.kcoinValue', { amount: (economy?.balance ?? 0).toLocaleString(locale) }),
+        },
+        {
+          icon: 'game',
+          label: t(locale, 'card.activity'),
+          value: t(locale, 'card.activityValue', {
+            games: (economy?.gamesPlayed ?? 0).toLocaleString(locale),
+            streak: String(economy?.dailyStreak ?? 0),
+          }),
+        },
+      ],
+      roles,
+      rolesLabel: t(locale, 'card.roles'),
+      footer: guildMember?.joinedTimestamp
+        ? `${t(locale, 'card.joined')} ${timeAgo(guildMember.joinedTimestamp, locale)} · ${t(locale, 'economy.wageredInline', { amount: money(economy?.totalWagered ?? 0, locale).replace(/\*\*/g, '') })}`
+        : undefined,
     });
 
-    if (attachment) {
-      await interaction.editReply({
-        files: [attachment],
-        ...card({
-          title: `${emo('money_bag')} ${t(locale, 'profile.title')}`,
-          titleSize: 'h3',
-          color: Colors.economy,
-          extra: [
-            new MediaGalleryBuilder().addItems({ media: { url: 'attachment://rank.png' } }),
-            text(
-              [
-                `**${t(locale, 'profile.activity')}**`,
-                [
-                  t(locale, 'economy.gamesInline', { n: (member?.economy.gamesPlayed ?? 0).toLocaleString(locale) }),
-                  t(locale, 'economy.streakInline', { n: String(member?.economy.dailyStreak ?? 0) }),
-                  t(locale, 'economy.wageredInline', { amount: money(member?.economy.totalWagered ?? 0, locale) }),
-                ].join(' · '),
-                ...(roles.length > 0 ? ['', `**${t(locale, 'profile.roles')}** ${roles.join(' ')}`] : []),
-              ].join('\n'),
-            ),
-          ],
-          footer: guildMember?.joinedTimestamp
-            ? t(locale, 'profile.joined', { ts: `<t:${Math.floor(guildMember.joinedTimestamp / 1000)}:R>` })
-            : undefined,
+    if (!attachment) {
+      await interaction.editReply(
+        profileCard({
+          locale,
+          displayName: target.displayName,
+          handle: target.username,
+          avatarURL: target.displayAvatarURL({ size: 256 }),
+          balance: economy?.balance ?? 0,
+          totalWagered: economy?.totalWagered ?? 0,
+          totalWon: economy?.totalWon ?? 0,
+          gamesPlayed: economy?.gamesPlayed ?? 0,
+          dailyStreak: economy?.dailyStreak ?? 0,
+          level: { ...level },
+          roles: roles.map((role) => `@${role}`),
+          joinedAt: guildMember?.joinedTimestamp ?? undefined,
         }),
-      });
+      );
       return;
     }
 
-    await interaction.editReply(
-      profileCard({
-        locale,
-        displayName: target.displayName,
-        handle: target.username,
-        avatarURL: target.displayAvatarURL({ size: 256 }),
-        balance: member?.economy.balance ?? 0,
-        totalWagered: member?.economy.totalWagered ?? 0,
-        totalWon: member?.economy.totalWon ?? 0,
-        gamesPlayed: member?.economy.gamesPlayed ?? 0,
-        dailyStreak: member?.economy.dailyStreak ?? 0,
-        level: { ...level, percentile },
-        roles,
-        joinedAt: guildMember?.joinedTimestamp ?? undefined,
-      }),
-    );
+    await interaction.editReply({ files: [attachment] });
   },
 } satisfies Command;

@@ -1,15 +1,15 @@
-import { MediaGalleryBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder, type GuildMember } from 'discord.js';
 import { rankInfo } from '../../services/leveling/levelingService.js';
 import { levelCard } from '../../ui/cards.js';
-import { card } from '../../ui/cv2.js';
-import { emo } from '../../ui/emoji.js';
 import { fetchAvatarBuffer, renderRankAttachment } from '../../ui/rankImage.js';
+import { timeAgo } from '../../ui/timeAgo.js';
 import { Colors } from '../../ui/theme.js';
 import { t } from '../../core/i18n.js';
 import { gid, localeOf } from '../../core/cmdHelpers.js';
 import type { Command } from '../../types/index.js';
 
 const ACCENT = `#${Colors.leveling.toString(16).padStart(6, '0')}`;
+const ROLE_LIMIT = 3;
 
 export default {
   data: new SlashCommandBuilder()
@@ -22,11 +22,16 @@ export default {
     const guildId = gid(interaction);
     const locale = await localeOf(interaction);
     const target = interaction.options.getUser('user') ?? interaction.user;
+    const guildMember = (interaction.options.getMember('user') ?? interaction.member) as GuildMember | null;
 
     const info = await rankInfo(guildId, target.id);
-    const total = interaction.guild?.memberCount ?? 0;
-    const percentile =
-      total > 0 && info.rank <= total ? Math.max(1, Math.ceil((info.rank / total) * 100)) : undefined;
+    const roles = guildMember
+      ? [...guildMember.roles.cache.values()]
+          .filter((role) => role.id !== guildMember.guild.id)
+          .sort((a, b) => b.position - a.position)
+          .slice(0, ROLE_LIMIT)
+          .map((role) => role.name)
+      : [];
 
     const attachment = await renderRankAttachment({
       displayName: target.displayName,
@@ -36,13 +41,24 @@ export default {
       rank: info.rank,
       intoLevel: info.intoLevel,
       needed: info.needed,
-      barLabel: t(locale, 'level.barLabel'),
+      pill: t(locale, 'level.messagesPill', { n: info.messages.toLocaleString(locale) }),
+      barLabel: t(locale, 'card.chatActivity'),
       caption: t(locale, 'level.toNext', {
         xp: Math.max(0, info.needed - info.intoLevel).toLocaleString(locale),
         level: info.level + 1,
       }),
-      pill: t(locale, 'level.messagesPill', { n: info.messages.toLocaleString(locale) }),
       accent: ACCENT,
+      rows: [
+        { icon: 'xp', label: t(locale, 'card.globalXp'), value: info.xp.toLocaleString(locale) },
+        { icon: 'chat', label: t(locale, 'card.chatActivity'), value: info.messages.toLocaleString(locale) },
+        {
+          icon: 'clock',
+          label: t(locale, 'card.joined'),
+          value: guildMember?.joinedTimestamp ? timeAgo(guildMember.joinedTimestamp, locale) : '—',
+        },
+      ],
+      roles,
+      rolesLabel: t(locale, 'card.roles'),
     });
 
     if (!attachment) {
@@ -52,26 +68,12 @@ export default {
           displayName: target.displayName,
           handle: target.username,
           avatarURL: target.displayAvatarURL({ size: 256 }),
-          percentile,
           ...info,
         }),
       );
       return;
     }
 
-    await interaction.editReply({
-      files: [attachment],
-      ...card({
-        title: `${emo('trophy')} ${t(locale, 'level.card.title')}`,
-        titleSize: 'h3',
-        color: Colors.leveling,
-        extra: [
-          new MediaGalleryBuilder().addItems({ media: { url: 'attachment://rank.png' } }),
-        ],
-        footer: percentile
-          ? t(locale, 'level.percentile', { percent: percentile })
-          : t(locale, 'level.card.footer', { xp: info.xp.toLocaleString(locale) }),
-      }),
-    });
+    await interaction.editReply({ files: [attachment] });
   },
 } satisfies Command;

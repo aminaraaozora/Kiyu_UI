@@ -292,14 +292,16 @@ k help
 
 #### Canvas cards for `/level` and `/profile`
 
-Both commands render a PNG with `@napi-rs/canvas` (prebuilt binaries, no system libs) and send it as
-an attachment inside the Components V2 card. The artwork lives in `src/ui/rankImage.ts`; the font is
-Be Vietnam Pro (OFL, vendored in `assets/fonts/`) so Vietnamese names keep their diacritics.
+Both commands answer with a single 1040x660 PNG and nothing else: no embed, no text card. One
+`@napi-rs/canvas` render in `src/ui/rankImage.ts` carries everything — level, rank, avatar, XP bar,
+`Global XP` / `Chat Activity` / kcoin / activity rows, role chips and the join date.
+
+Be Vietnam Pro (OFL) is vendored in `assets/fonts/` so Vietnamese names keep their diacritics, and
+the stat icons are drawn as vectors because emoji fonts are not guaranteed on a panel.
 
 The module is imported lazily, so a host without it still boots: `renderRankAttachment()` logs a
-warning and the command falls back to the text-only card. `.wispbyte/deploy.sh` runs
-`npm install --omit=dev --include=optional` on restart when the dependency is missing, and never
-blocks the boot if the install fails.
+warning and the command falls back to the Components V2 text card. `index.js` installs the missing
+module on boot (`npm install @napi-rs/canvas --no-save`) and never blocks the start if that fails.
 
 #### `/info` and the changelog
 

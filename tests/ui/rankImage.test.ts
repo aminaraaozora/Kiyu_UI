@@ -12,17 +12,24 @@ const base = {
   rank: 3146,
   intoLevel: 377_663,
   needed: 420_000,
-  barLabel: 'Hoạt động chat',
+  barLabel: 'Chat Activity',
   caption: 'Còn 42.337 XP nữa để lên lvl 157',
   pill: '12.345 tin nhắn',
   accent: '#7c3aed',
+  rows: [
+    { icon: 'xp' as const, label: 'Global XP', value: '2.100.000' },
+    { icon: 'chat' as const, label: 'Chat Activity', value: '12.345' },
+  ],
+  roles: ['Owner', 'Verified'],
+  rolesLabel: 'Vai trò',
+  footer: 'Tham gia 1 năm trước',
 };
 
 describe('renderRankCard', () => {
-  it('draws a 960x300 PNG', async () => {
+  it('draws a 1040x660 PNG', async () => {
     const png = await renderRankCard(base);
     expect(png.subarray(1, 4).toString()).toBe('PNG');
-    expect(size(png)).toEqual({ width: 960, height: 300 });
+    expect(size(png)).toEqual({ width: 1040, height: 660 });
   });
 
   it('still renders without an avatar or a valid background', async () => {
@@ -32,7 +39,7 @@ describe('renderRankCard', () => {
 
   it('survives a zero-length level so the bar cannot divide by zero', async () => {
     const png = await renderRankCard({ ...base, level: 0, intoLevel: 0, needed: 0 });
-    expect(size(png).width).toBe(960);
+    expect(size(png).width).toBe(1040);
   });
 
   it('changes the output when the level changes', async () => {
