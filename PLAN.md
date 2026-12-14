@@ -52,7 +52,7 @@ executed in this environment**. Run them after deployment and tick each box.
 4. [ ] `/coinflip 10 heads` x5 → results vary, exact balance math, cooldown enforced.
 5. [ ] `/slots all` with balance > maxBet → bet capped at maxBet; animation edits render.
 6. [ ] `/blackjack 100` → hit/stand/double work; second account clicking gets "not your game"; idle 90s → auto-stand; restart mid-round → PendingBet refunded on boot.
-7. [ ] Chat normally → XP accrues after cooldown; `/rank` progress correct; level-up card appears; reward role granted.
+7. [ ] Chat normally → XP accrues after cooldown; `/level` progress correct; level-up card appears; reward role granted.
 8. [ ] `/warn` → case #1 in modlog; `/warnings` lists it; `/timeout 10m` enforced; hierarchy rejection is clean.
 9. [ ] `/config ai channel #ai-chat` → chat there without ping → AI replies in Vietnamese; ping in #general → replies; reply to bot → continues conversation.
 10. [ ] Send a 2000-char message → length guard, no API call (check logs).

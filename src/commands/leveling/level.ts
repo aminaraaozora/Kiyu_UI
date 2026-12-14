@@ -1,15 +1,15 @@
 import { SlashCommandBuilder } from 'discord.js';
 import { rankInfo } from '../../services/leveling/levelingService.js';
-import { rankCard } from '../../ui/cards.js';
+import { levelCard } from '../../ui/cards.js';
 import { gid, localeOf } from '../../core/cmdHelpers.js';
 import type { Command } from '../../types/index.js';
 
 export default {
   data: new SlashCommandBuilder()
-    .setName('rank')
-    .setDescription('Show a member rank card')
-    .addUserOption((o) => o.setName('user').setDescription('Member to inspect')),
-  aliases: ['r'],
+    .setName('level')
+    .setDescription('Thẻ cấp độ: lvl, hạng, XP và tiến độ')
+    .addUserOption((o) => o.setName('user').setDescription('Thành viên cần xem')),
+  aliases: ['r', 'rank'],
   async execute(interaction) {
     await interaction.deferReply();
     const guildId = gid(interaction);
@@ -17,17 +17,18 @@ export default {
     const target = interaction.options.getUser('user') ?? interaction.user;
 
     const info = await rankInfo(guildId, target.id);
+    const total = interaction.guild?.memberCount ?? 0;
+    const percentile =
+      total > 0 && info.rank <= total ? Math.max(1, Math.ceil((info.rank / total) * 100)) : undefined;
+
     await interaction.editReply(
-      rankCard({
+      levelCard({
         locale,
         displayName: target.displayName,
+        handle: target.username,
         avatarURL: target.displayAvatarURL({ size: 256 }),
-        rank: info.rank,
-        level: info.level,
-        intoLevel: info.intoLevel,
-        needed: info.needed,
-        xp: info.xp,
-        messages: info.messages,
+        percentile,
+        ...info,
       }),
     );
   },

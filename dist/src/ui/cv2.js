@@ -12,10 +12,12 @@ function fitBody(title, lines, footer) {
 /** Build the standard Components V2 card used across the whole bot. */ export function card(o) {
     const footerText = `-# ${o.footer ?? BRAND}`;
     const container = new ContainerBuilder().setAccentColor(o.color ?? Colors.neutral);
-    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`# ${o.title}`));
+    const heading = o.titleSize ?? 'h1';
+    const title = `${heading === 'h1' ? '#' : heading === 'h2' ? '##' : '###'} ${o.title}`;
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(title));
     if (o.lines?.length) {
         container.addSeparatorComponents(new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small));
-        container.addTextDisplayComponents(new TextDisplayBuilder().setContent(fitBody(`# ${o.title}`, o.lines, footerText)));
+        container.addTextDisplayComponents(new TextDisplayBuilder().setContent(fitBody(title, o.lines, footerText)));
     }
     for (const extra of o.extra ?? []){
         if (extra instanceof SeparatorBuilder) container.addSeparatorComponents(extra);

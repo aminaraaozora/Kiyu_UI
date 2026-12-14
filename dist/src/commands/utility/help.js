@@ -23,7 +23,7 @@ const GROUPS = [
         module: 'leveling',
         key: 'help.group.leveling',
         commands: [
-            'rank',
+            'level',
             'levels'
         ]
     },

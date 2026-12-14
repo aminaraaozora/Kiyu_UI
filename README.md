@@ -18,7 +18,7 @@ There is **no web dashboard**, and every command runs from slash or from the gui
 
 | Area | What ships |
 |---|---|
-| Leveling | XP per message with cooldown/ignore lists, quadratic curve, role rewards, per-role multipliers (capped 3x), `/rank` progress card, `/levels leaderboard`, `/levels admin add/remove/set/reset` |
+| Leveling | XP per message with cooldown/ignore lists, quadratic curve, role rewards, per-role multipliers (capped 3x), `/level` progress card (merged `/rank`), `/levels leaderboard`, `/levels admin add/remove/set/reset` |
 | Moderation | `/warn`, `/warnings`, `/delwarn`, `/kick`, `/ban`, `/unban`, `/timeout`, `/untimeout`, `/purge`, `/lock`, `/unlock`, `/slowmode`, `/case`, mod-log cards, DM notices, hierarchy checks |
 | Economy | `/balance`, `/daily` (streak), `/give` (tax + confirmation), `/leaderboard`, `/profile`, kcoin drops in active chat |
 | Gambling | `/slots` (3 reels, animated GIF), `/coinflip` (spinning-coin GIF), `/blackjack` (buttons, 3:2 naturals, 90s idle timeout, restart refunds) |
@@ -243,7 +243,7 @@ Economy and gambling:
 
 Leveling:
 
-- `/rank [user]`, `/levels leaderboard [page]`, `/levels admin add|remove|set|reset user amount`
+- `/level [user]`, `/levels leaderboard [page]`, `/levels admin add|remove|set|reset user amount`
 
 Moderation:
 
@@ -339,7 +339,7 @@ Every command has a short alias so a message can stay short (`kbj 100` instead o
 | `profile` | `pr` |
 | `slots` | `s` |
 | `levels` | `lv` |
-| `rank` | `r` |
+| `level` | `r`, `rank` |
 | `ban` | `bn` |
 | `case` | `cs` |
 | `delwarn` | `dw` |

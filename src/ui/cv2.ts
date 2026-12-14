@@ -29,6 +29,8 @@ export interface CardOptions {
   lines?: string[];
   color?: number;
   footer?: string;
+  /** Heading level for the title; `h3` lets the card body own the big headline. */
+  titleSize?: 'h1' | 'h2' | 'h3';
   rows?: ActionRowBuilder<ButtonBuilder>[];
   /** User ids that may actually ping (everything else stays silent). */
   mentions?: string[];
@@ -50,14 +52,16 @@ export function card(o: CardOptions): CardPayload {
   const footerText = `-# ${o.footer ?? BRAND}`;
   const container = new ContainerBuilder().setAccentColor(o.color ?? Colors.neutral);
 
-  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`# ${o.title}`));
+  const heading = o.titleSize ?? 'h1';
+  const title = `${heading === 'h1' ? '#' : heading === 'h2' ? '##' : '###'} ${o.title}`;
+  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(title));
 
   if (o.lines?.length) {
     container.addSeparatorComponents(
       new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
     );
     container.addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(fitBody(`# ${o.title}`, o.lines, footerText)),
+      new TextDisplayBuilder().setContent(fitBody(title, o.lines, footerText)),
     );
   }
 

@@ -9,7 +9,7 @@ import {
 } from 'discord.js';
 import type { Locale } from '../config/defaults.js';
 import { t } from '../core/i18n.js';
-import { card, kv, progressBar, text, type CardPayload } from './cv2.js';
+import { card, kv, progressBar, separator, text, type CardPayload } from './cv2.js';
 import { buttonEmoji, emo, money } from './emoji.js';
 import { cardEmojiName, type CardRank } from './deck.js';
 import { Colors } from './theme.js';
@@ -39,71 +39,115 @@ function medal(index: number): string {
   return `**#${index + 1}**`;
 }
 
-export function rankCard(input: {
-  locale: Locale;
-  displayName: string;
-  avatarURL: string;
-  rank: number;
+interface LevelSnapshot {
   level: number;
+  rank: number;
   intoLevel: number;
   needed: number;
   xp: number;
   messages: number;
-}): CardPayload {
+}
+
+/** `lvl 19` header + name + rank + XP bar. Discord allows three text blocks per section. */
+function levelHeader(
+  input: { locale: Locale; displayName: string; handle: string; avatarURL: string; percentile?: number } & LevelSnapshot,
+): SectionBuilder {
   const { locale } = input;
-  const section = new SectionBuilder()
+  const remaining = Math.max(0, input.needed - input.intoLevel);
+  const meta = [
+    `\`#${input.rank}\``,
+    input.percentile !== undefined ? t(locale, 'level.percentile', { percent: input.percentile }) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+  return new SectionBuilder()
     .addTextDisplayComponents(
-      text(`## ${emo('trophy')} ${sanitizeUserText(input.displayName, 60)}`),
+      text(`# ${t(locale, 'level.headline', { level: input.level })}`),
+      text(`**${sanitizeUserText(input.displayName, 32)}** · \`@${sanitizeUserText(input.handle, 32)}\`\n-# ${meta}`),
       text(
         [
-          kv(t(locale, 'level.rank'), `#${input.rank}`),
-          kv(t(locale, 'level.level'), String(input.level)),
-          kv(t(locale, 'level.xp'), `${input.intoLevel.toLocaleString()} / ${input.needed.toLocaleString()}`),
-          progressBar(input.intoLevel, input.needed),
-          kv(t(locale, 'level.messages'), input.messages.toLocaleString()),
+          `${progressBar(input.intoLevel, input.needed, 14)} **${input.intoLevel.toLocaleString()} / ${input.needed.toLocaleString()}**`,
+          `-# ${t(locale, 'level.toNext', { xp: remaining.toLocaleString(), level: input.level + 1 })}`,
         ].join('\n'),
       ),
     )
     .setThumbnailAccessory(new ThumbnailBuilder().setURL(input.avatarURL));
+}
 
+export function levelCard(
+  input: {
+    locale: Locale;
+    displayName: string;
+    handle: string;
+    avatarURL: string;
+    percentile?: number;
+  } & LevelSnapshot,
+): CardPayload {
+  const { locale } = input;
   return card({
-    title: t(locale, 'level.card.title'),
+    title: `${emo('trophy')} ${t(locale, 'level.card.title')}`,
+    titleSize: 'h3',
     color: Colors.leveling,
-    extra: [section],
-    footer: t(locale, 'level.card.footer', { xp: input.xp.toLocaleString() }),
+    extra: [
+      levelHeader(input),
+      separator(),
+      text(kv(t(locale, 'level.messages'), input.messages.toLocaleString())),
+      text(kv(t(locale, 'level.xpTotal'), input.xp.toLocaleString())),
+    ],
   });
 }
 
-export function profileCard(input: {
-  locale: Locale;
-  displayName: string;
-  avatarURL: string;
-  balance: number;
-  totalWagered: number;
-  totalWon: number;
-  gamesPlayed: number;
-  dailyStreak: number;
-}): CardPayload {
+export function profileCard(
+  input: {
+    locale: Locale;
+    displayName: string;
+    avatarURL: string;
+    balance: number;
+    totalWagered: number;
+    totalWon: number;
+    gamesPlayed: number;
+    dailyStreak: number;
+    handle?: string;
+    level?: LevelSnapshot & { percentile?: number };
+    roles?: string[];
+    joinedAt?: number;
+  },
+): CardPayload {
   const { locale } = input;
-  const section = new SectionBuilder()
-    .addTextDisplayComponents(
-      text(`## ${emo('money_bag')} ${sanitizeUserText(input.displayName, 60)}`),
-      text(
-        [
-          kv(t(locale, 'economy.balance'), money(input.balance, locale)),
-          kv(t(locale, 'economy.wagered'), money(input.totalWagered, locale)),
-          kv(t(locale, 'economy.won'), money(input.totalWon, locale)),
-          kv(t(locale, 'economy.games'), input.gamesPlayed.toLocaleString()),
-          kv(t(locale, 'economy.streak'), String(input.dailyStreak)),
-        ].join('\n'),
-      ),
-    )
-    .setThumbnailAccessory(new ThumbnailBuilder().setURL(input.avatarURL));
+  const handle = input.handle ?? input.displayName;
+  const header = input.level
+    ? levelHeader({ locale, displayName: input.displayName, handle, avatarURL: input.avatarURL, ...input.level })
+    : new SectionBuilder()
+        .addTextDisplayComponents(
+          text(`# ${sanitizeUserText(input.displayName, 32)}`),
+          text(`\`@${sanitizeUserText(handle, 32)}\``),
+        )
+        .setThumbnailAccessory(new ThumbnailBuilder().setURL(input.avatarURL));
+
+  const activity = [
+    t(locale, 'economy.gamesInline', { n: input.gamesPlayed.toLocaleString() }),
+    t(locale, 'economy.streakInline', { n: String(input.dailyStreak) }),
+    t(locale, 'economy.wageredInline', { amount: money(input.totalWagered, locale) }),
+  ].join(' · ');
+
+  const extras = [
+    separator(),
+    text(kv(t(locale, 'economy.balance'), money(input.balance, locale))),
+    text(`**${t(locale, 'profile.activity')}**\n${activity}`),
+  ];
+  if (input.roles && input.roles.length > 0) {
+    extras.push(text(`**${t(locale, 'profile.roles')}**\n${input.roles.join(' ')}`));
+  }
 
   return card({
-    title: t(locale, 'economy.profile.title'),
+    title: `${emo('money_bag')} ${t(locale, input.level ? 'profile.title' : 'economy.profile.title')}`,
+    titleSize: input.level ? 'h3' : 'h1',
     color: Colors.economy,
-    extra: [section],
+    extra: [header, ...extras],
+    footer: input.joinedAt
+      ? t(locale, 'profile.joined', { ts: `<t:${Math.floor(input.joinedAt / 1000)}:R>` })
+      : undefined,
   });
 }
 

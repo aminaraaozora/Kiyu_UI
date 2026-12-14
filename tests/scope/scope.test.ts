@@ -24,7 +24,7 @@ function commandName(content: string): string | null {
 
 const REQUIRED = [
   'balance', 'daily', 'give', 'leaderboard', 'coinflip', 'slots', 'blackjack',
-  'rank', 'levels', 'warn', 'warnings', 'delwarn', 'kick', 'ban', 'unban',
+  'level', 'levels', 'warn', 'warnings', 'delwarn', 'kick', 'ban', 'unban',
   'timeout', 'untimeout', 'purge', 'lock', 'unlock', 'slowmode', 'case',
   'ai', 'config', 'help', 'ping', 'stats',
 ];

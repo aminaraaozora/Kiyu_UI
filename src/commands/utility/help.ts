@@ -27,7 +27,7 @@ const GROUPS: HelpGroup[] = [
       'add-kcoin',
     ],
   },
-  { module: 'leveling', key: 'help.group.leveling', commands: ['rank', 'levels'] },
+  { module: 'leveling', key: 'help.group.leveling', commands: ['level', 'levels'] },
   {
     module: 'moderation',
     key: 'help.group.moderation',
