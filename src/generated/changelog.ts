@@ -7,7 +7,6 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
-  { hash: 'e28274e', date: '2026-12-14', vi: "làm lại /level và /profile, gộp /rank vào /level", en: "remaster /level and /profile, fold /rank into /level" },
   { hash: '62c330d', date: '2026-12-13', vi: "avatar nhỏ + timestamp Discord + changelog tự sinh", en: "small author avatar, Discord timestamps, generated changelog" },
   { hash: '00237a1', date: '2026-12-13', vi: "link commit + avatar GitHub ở footer", en: "link changelog commits and show the repo avatar in the footer" },
   { hash: '1222845', date: '2026-12-13', vi: "bỏ link invite, đổi credit", en: "drop the invite link and credit aminaraaozora" },
@@ -22,4 +21,5 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   { hash: '0b01b4c', date: '2026-12-12', vi: "treat emojis missing from the db as stale", en: "treat emojis missing from the db as stale" },
   { hash: '0ea5be1', date: '2026-12-12', vi: "run the art re-upload in the background", en: "run the art re-upload in the background" },
   { hash: 'd1396bc', date: '2026-12-12', vi: "re-upload artwork when the art version changes", en: "re-upload artwork when the art version changes" },
+  { hash: '1f5dec1', date: '2026-12-12', vi: "OwO-style card layout with readable card emoji", en: "OwO-style card layout with readable card emoji" },
 ];

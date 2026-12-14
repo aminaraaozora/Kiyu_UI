@@ -5,7 +5,7 @@ import { build } from 'esbuild';
 const external = [
   'zlib-sync', 'bufferutil', 'utf-8-validate', 'erlpack', '@discordjs/opus', '@discordjs/voice',
   'pino-pretty', 'kerberos', '@mongodb-js/zstd', 'snappy', 'aws4', 'mongodb-client-encryption',
-  '@aws-sdk/credential-providers', 'bson-ext', 'cardinal', 'gifenc', 'pngjs', '@napi-rs/canvas',
+  '@aws-sdk/credential-providers', 'bson-ext', 'cardinal', 'gifenc', 'pngjs',
 ];
 
 const requireShim = [

@@ -1,15 +1,8 @@
-import { MediaGalleryBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
 import { rankInfo } from '../../services/leveling/levelingService.js';
 import { levelCard } from '../../ui/cards.js';
-import { card } from '../../ui/cv2.js';
-import { emo } from '../../ui/emoji.js';
-import { fetchAvatarBuffer, renderRankAttachment } from '../../ui/rankImage.js';
-import { Colors } from '../../ui/theme.js';
-import { t } from '../../core/i18n.js';
 import { gid, localeOf } from '../../core/cmdHelpers.js';
 import type { Command } from '../../types/index.js';
-
-const ACCENT = `#${Colors.leveling.toString(16).padStart(6, '0')}`;
 
 export default {
   data: new SlashCommandBuilder()
@@ -28,50 +21,15 @@ export default {
     const percentile =
       total > 0 && info.rank <= total ? Math.max(1, Math.ceil((info.rank / total) * 100)) : undefined;
 
-    const attachment = await renderRankAttachment({
-      displayName: target.displayName,
-      handle: target.username,
-      avatar: await fetchAvatarBuffer(target.displayAvatarURL({ extension: 'png', size: 256 })),
-      level: info.level,
-      rank: info.rank,
-      intoLevel: info.intoLevel,
-      needed: info.needed,
-      barLabel: t(locale, 'level.barLabel'),
-      caption: t(locale, 'level.toNext', {
-        xp: Math.max(0, info.needed - info.intoLevel).toLocaleString(locale),
-        level: info.level + 1,
+    await interaction.editReply(
+      levelCard({
+        locale,
+        displayName: target.displayName,
+        handle: target.username,
+        avatarURL: target.displayAvatarURL({ size: 256 }),
+        percentile,
+        ...info,
       }),
-      pill: t(locale, 'level.messagesPill', { n: info.messages.toLocaleString(locale) }),
-      accent: ACCENT,
-    });
-
-    if (!attachment) {
-      await interaction.editReply(
-        levelCard({
-          locale,
-          displayName: target.displayName,
-          handle: target.username,
-          avatarURL: target.displayAvatarURL({ size: 256 }),
-          percentile,
-          ...info,
-        }),
-      );
-      return;
-    }
-
-    await interaction.editReply({
-      files: [attachment],
-      ...card({
-        title: `${emo('trophy')} ${t(locale, 'level.card.title')}`,
-        titleSize: 'h3',
-        color: Colors.leveling,
-        extra: [
-          new MediaGalleryBuilder().addItems({ media: { url: 'attachment://rank.png' } }),
-        ],
-        footer: percentile
-          ? t(locale, 'level.percentile', { percent: percentile })
-          : t(locale, 'level.card.footer', { xp: info.xp.toLocaleString(locale) }),
-      }),
-    });
+    );
   },
 } satisfies Command;

@@ -290,15 +290,6 @@ k help
 ```
 
 
-#### Canvas cards for `/level` and `/profile`
-
-Both commands render a PNG with `@napi-rs/canvas` (prebuilt binaries, no system libs) and send it as
-an attachment inside the Components V2 card. The artwork lives in `src/ui/rankImage.ts`; the font is
-Be Vietnam Pro (OFL, vendored in `assets/fonts/`) so Vietnamese names keep their diacritics.
-
-If the native module cannot load on a host, `renderRankAttachment()` logs a warning and the command
-falls back to the text-only card, so the feature degrades instead of failing.
-
 #### `/info` and the changelog
 
 `/info` is a plain embed (the only command that does not use a Components V2 card) so the footer can

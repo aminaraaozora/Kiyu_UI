@@ -18,8 +18,7 @@ const external = [
     'bson-ext',
     'cardinal',
     'gifenc',
-    'pngjs',
-    '@napi-rs/canvas'
+    'pngjs'
 ];
 const requireShim = [
     "import { createRequire as __createRequire } from 'node:module';",
