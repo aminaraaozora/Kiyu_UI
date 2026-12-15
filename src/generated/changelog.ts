@@ -7,6 +7,7 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
+  { hash: '3989bf5', date: '2026-12-15', vi: "card luon la gif cau vong, them alias cho moi lenh", en: "rainbow GIF by default, two aliases per command" },
   { hash: '3ee6625', date: '2026-12-15', vi: "card khong bao gio im lang nua, va loi duoc ghi ro rang", en: "never leave a card command without an answer" },
   { hash: 'f418a3d', date: '2026-12-15', vi: "sua loi hien thi \"utility.emoji.title\" thay vi chu that", en: "flatten nested locale keys so /emoji and /bio stop printing raw keys" },
   { hash: '7e32710', date: '2026-12-15', vi: "ten vai tro giu nguyen dau va emoji, tu chinh 10 emoji, prefix tra loi nhanh", en: "verbatim role names, configurable emoji slots, faster prefix replies" },
@@ -21,5 +22,4 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   { hash: 'b6b8b8b', date: '2026-12-14', vi: "cho git log chạy được khi panel chạy dưới user khác", en: "let git log run on panel checkouts owned by another user" },
   { hash: '02a2849', date: '2026-12-14', vi: "nền banner + thứ hạng server trên card, /info đọc changelog trực tiếp", en: "banner backdrop and server standing on the card, live /info changelog" },
   { hash: '85f273a', date: '2026-12-14', vi: "một ảnh canvas duy nhất, không embed", en: "one canvas image per profile, no embed around it" },
-  { hash: '01c0dce', date: '2026-12-14', vi: "tự cài canvas từ index.js khi panel thiếu dependency", en: "install the optional canvas module from index.js" },
 ];

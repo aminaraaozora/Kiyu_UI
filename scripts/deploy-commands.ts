@@ -8,8 +8,9 @@ interface Registered {
 
 /**
  * Register every command with Discord. `--guild <id>` targets one guild (instant),
- * `--global` forces global registration even when DEV_GUILD_ID is set, and `--clear`
- * wipes the scope first so removed commands disappear from the picker.
+ * `--global` forces global registration even when DEV_GUILD_ID is set, `--clear`
+ * wipes the scope first so removed commands disappear from the picker, and `--force`
+ * re-pushes all of them even when Discord already looks up to date.
  */
 async function main(): Promise<void> {
   assertRuntimeEnv();
@@ -25,7 +26,10 @@ async function main(): Promise<void> {
     : Routes.applicationCommands(env.DISCORD_CLIENT_ID);
   const rest = new REST().setToken(env.DISCORD_TOKEN);
 
-  console.log(`deploying ${body.length} commands ${scope ? `to guild ${scope}` : 'globally'}`);
+  const forced = argv.includes('--force');
+  console.log(
+    `deploying ${body.length} commands ${scope ? `to guild ${scope}` : 'globally'}${forced ? ' (forced)' : ''}`,
+  );
   if (argv.includes('--clear')) {
     await rest.put(route, { body: [] });
     console.log('cleared the existing command list');
@@ -36,6 +40,10 @@ async function main(): Promise<void> {
   const registered = (await rest.get(route)) as Registered[];
   const registeredNames = registered.map((item) => item.name).sort();
   console.log(`registered ${registeredNames.length} commands: ${registeredNames.join(' ')}`);
+
+  // The PUT above replaces the whole list, so anything stale is already gone from Discord.
+  const stale = registeredNames.filter((name) => !names.includes(name));
+  if (stale.length > 0) console.log(`dropped ${stale.length} stale commands: ${stale.join(' ')}`);
 
   const missing = names.filter((name) => !registeredNames.includes(name));
   if (missing.length > 0) {

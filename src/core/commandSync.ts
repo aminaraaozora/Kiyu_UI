@@ -82,10 +82,11 @@ export async function syncCommands(_client: Client): Promise<SyncResult> {
 
   const remote = (await rest.get(route)) as { name: string }[];
   const plan = planSync(body, remote);
+  const forced = env.FORCE_COMMAND_SYNC;
 
-  if (plan.deploy) {
+  if (plan.deploy || forced) {
     await rest.put(route, { body });
-    logger.info({ scope, count: body.length, ...plan }, 'slash commands re-registered');
+    logger.info({ scope, count: body.length, forced, ...plan }, 'slash commands re-registered');
   }
 
   return { ...plan, scope, registered: body.length };

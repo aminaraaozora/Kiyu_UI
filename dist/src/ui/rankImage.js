@@ -41,8 +41,8 @@ const FONT_DIR = resolve(process.cwd(), 'assets', 'fonts');
  */ const FONT_FAMILY = '"Kiyu Pixel", "Be Vietnam Pro", "Kiyu Emoji"';
 const PIXEL_FONT = 'Kiyu Pixel';
 const EMOJI_FONT = 'Kiyu Emoji';
-const ANIMATION_FRAMES = 12;
-/** Slower travel: a full hue cycle takes about two seconds. */ const ANIMATION_DELAY_MS = 160;
+const ANIMATION_FRAMES = 8;
+/** Slower travel: a full hue cycle takes about 1.6 seconds. */ const ANIMATION_DELAY_MS = 200;
 let fontsReady = false;
 function ensureFonts(canvasModule) {
     if (fontsReady) return;
@@ -377,7 +377,21 @@ const PROFILE_METRICS = {
         maxWidth: 0
     }
 };
-function paintCard(ctx, input, art, m) {
+/** The only part of the card that changes between GIF frames: the bar and its XP label. */ function paintBarBlock(ctx, input, m) {
+    const { x: barX, y: barY, w: barW, h: barH } = m.bar;
+    const ratio = input.needed > 0 ? input.intoLevel / input.needed : 0;
+    drawBar(ctx, barX, barY, barW, barH, ratio, input.barPhase ?? 0);
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.font = `400 ${Math.round(barH * 0.48)}px ${FONT_FAMILY}`;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+    ctx.shadowBlur = 4;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`${input.intoLevel.toLocaleString('vi-VN')} / ${input.needed.toLocaleString('vi-VN')}`, barX + barW - Math.round(barH * 0.55), barY + barH / 2 + 1);
+    ctx.restore();
+}
+function paintCard(ctx, input, art, m, options = {}) {
     const displayName = plain(input.displayName) || input.displayName;
     const handle = plain(input.handle);
     const pill = plain(input.pill);
@@ -450,18 +464,8 @@ function paintCard(ctx, input, art, m) {
     ctx.font = `400 ${m.handle.size}px ${FONT_FAMILY}`;
     ctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
     ctx.fillText(truncate(ctx, `@${handle}`, nameRight - m.name.x - 10), m.name.x, m.handle.y);
+    if (!options.skipBar) paintBarBlock(ctx, input, m);
     const { x: barX, y: barY, w: barW, h: barH } = m.bar;
-    const ratio = input.needed > 0 ? input.intoLevel / input.needed : 0;
-    drawBar(ctx, barX, barY, barW, barH, ratio, input.barPhase ?? 0);
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'middle';
-    ctx.font = `400 ${Math.round(barH * 0.48)}px ${FONT_FAMILY}`;
-    ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
-    ctx.shadowBlur = 4;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(`${input.intoLevel.toLocaleString('vi-VN')} / ${input.needed.toLocaleString('vi-VN')}`, barX + barW - Math.round(barH * 0.55), barY + barH / 2 + 1);
-    ctx.restore();
     if (m.pillBesideBar) {
         drawPill(ctx, barX + barW + 22, barY, pill, barH);
     }
@@ -621,19 +625,26 @@ export async function renderRankCard(input) {
     ensureFonts(canvasModule);
     const m = input.variant === 'profile' ? PROFILE_METRICS : LEVEL_METRICS;
     const art = await loadCardArt(canvasModule, input, m);
-    const canvas = canvasModule.createCanvas(m.width, m.height);
-    const ctx = canvas.getContext('2d');
     const { GIFEncoder, quantize, applyPalette } = gifApi();
     const encoder = GIFEncoder();
+    // Only the bar moves, so the card is painted once and copied into each frame. A weak
+    // host renders eight frames this way in the time it used to spend on two.
+    const base = canvasModule.createCanvas(m.width, m.height);
+    paintCard(base.getContext('2d'), input, art, m, {
+        skipBar: true
+    });
+    const canvas = canvasModule.createCanvas(m.width, m.height);
+    const ctx = canvas.getContext('2d');
+    let palette = null;
     for(let frame = 0; frame < ANIMATION_FRAMES; frame += 1){
-        const phase = frame * 360 / ANIMATION_FRAMES;
         ctx.clearRect(0, 0, m.width, m.height);
-        paintCard(ctx, {
+        ctx.drawImage(base, 0, 0);
+        paintBarBlock(ctx, {
             ...input,
-            barPhase: phase
-        }, art, m);
+            barPhase: frame * 360 / ANIMATION_FRAMES
+        }, m);
         const { data } = ctx.getImageData(0, 0, m.width, m.height);
-        const palette = quantize(data, 128, {
+        palette ??= quantize(data, 128, {
             format: 'rgb444'
         });
         encoder.writeFrame(applyPalette(data, palette, 'rgb444'), m.width, m.height, {
@@ -717,6 +728,9 @@ export async function renderRankCard(input) {
 /** Avatar or banner bytes; `null` when the CDN is unreachable or slow. */ const avatarCache = new Map();
 const AVATAR_TTL_MS = 10 * 60_000;
 /** A busy guild would otherwise grow this map without limit and starve the process. */ const AVATAR_CACHE_LIMIT = 256;
+/** Remember failures briefly: a blocked CDN must not cost a timeout on every card. */ const avatarFailedAt = new Map();
+const AVATAR_FAIL_TTL_MS = 60_000;
+const AVATAR_TIMEOUT_MS = 2500;
 const inflight = new Map();
 /**
  * Avatars and guild icons repeat across every card a member opens, so the bytes are kept for
@@ -725,14 +739,19 @@ const inflight = new Map();
     if (!url) return null;
     const hit = avatarCache.get(url);
     if (hit && Date.now() - hit.at < AVATAR_TTL_MS) return hit.buffer;
+    const failedAt = avatarFailedAt.get(url);
+    if (failedAt && Date.now() - failedAt < AVATAR_FAIL_TTL_MS) return null;
     const pending = inflight.get(url);
     if (pending) return pending;
     const request = (async ()=>{
         try {
             const res = await fetch(url, {
-                signal: AbortSignal.timeout(5000)
+                signal: AbortSignal.timeout(AVATAR_TIMEOUT_MS)
             });
-            if (!res.ok) return null;
+            if (!res.ok) {
+                avatarFailedAt.set(url, Date.now());
+                return null;
+            }
             const buffer = Buffer.from(await res.arrayBuffer());
             if (avatarCache.size >= AVATAR_CACHE_LIMIT) {
                 const oldest = avatarCache.keys().next().value;
@@ -742,8 +761,14 @@ const inflight = new Map();
                 buffer,
                 at: Date.now()
             });
+            avatarFailedAt.delete(url);
             return buffer;
-        } catch  {
+        } catch (err) {
+            avatarFailedAt.set(url, Date.now());
+            logger.warn({
+                err,
+                url: url.split('?')[0]
+            }, 'avatar fetch failed, card renders without it');
             return null;
         } finally{
             inflight.delete(url);
@@ -755,7 +780,20 @@ const inflight = new Map();
 /**
  * Render the card as an attachment. Returns `null` when the native canvas module cannot
  * load on this host, so callers can fall back to the text card.
- */ /** Discord refuses anything above 8 MB on an unboosted guild, so stop short of it. */ const MAX_ATTACHMENT_BYTES = 7_500_000;
+ */ /** Anything past this is worth a log line: it is the difference between snappy and sluggish. */ function logSlowCard(variant, started, bytes) {
+    const ms = Date.now() - started;
+    if (ms > 1500) logger.warn({
+        variant,
+        ms,
+        bytes
+    }, 'card render is slow');
+    else logger.debug({
+        variant,
+        ms,
+        bytes
+    }, 'card rendered');
+}
+/** Discord refuses anything above 8 MB on an unboosted guild, so stop short of it. */ const MAX_ATTACHMENT_BYTES = 7_500_000;
 async function withTimeout(work, ms) {
     return Promise.race([
         work,
@@ -767,17 +805,14 @@ async function withTimeout(work, ms) {
 export async function renderRankAttachment(input, options = {}) {
     const started = Date.now();
     const timeoutMs = options.timeoutMs ?? 8000;
+    const gifTimeoutMs = options.gifTimeoutMs ?? 3000;
     const maxBytes = options.maxBytes ?? MAX_ATTACHMENT_BYTES;
     const animated = options.animated ?? true;
     try {
-        // A stuck decode must never leave the member with a typing indicator and no answer.
-        const gif = animated ? await withTimeout(renderRankAnimation(input), timeoutMs) : null;
+        // A slow host should get the still card quickly rather than wait on the animation.
+        const gif = animated ? await withTimeout(renderRankAnimation(input), gifTimeoutMs) : null;
         if (gif && gif.length <= maxBytes) {
-            logger.debug({
-                variant: input.variant,
-                bytes: gif.length,
-                ms: Date.now() - started
-            }, 'rank gif rendered');
+            logSlowCard(input.variant, started, gif.length);
             return new AttachmentBuilder(gif, {
                 name: 'card.gif'
             });
@@ -798,11 +833,7 @@ export async function renderRankAttachment(input, options = {}) {
             }, 'rank image render timed out, using the text card');
             return null;
         }
-        logger.debug({
-            variant: input.variant,
-            bytes: png.length,
-            ms: Date.now() - started
-        }, 'rank card rendered');
+        logSlowCard(input.variant, started, png.length);
         return new AttachmentBuilder(png, {
             name: 'card.png'
         });

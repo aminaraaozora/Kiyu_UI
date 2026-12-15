@@ -164,6 +164,8 @@ are injected as environment variables at runtime.
 
 ```bash
 npm run deploy:commands                    # honours DEV_GUILD_ID
+npm run deploy:commands -- --force         # re-push every command, ignore the diff
+npm run deploy:commands -- --clear         # wipe the scope, then push everything
 node dist/bundle/deploy-commands.mjs --global   # force global
 node dist/bundle/deploy-commands.mjs --clear    # wipe the scope first
 ```
@@ -310,8 +312,10 @@ independent fetches in `/level` and `/profile` run through one `Promise.all`, an
 its fonts at boot. A prefix command (`k rank`) answers in roughly the time it takes to draw the card.
 
 `/level` and `/profile` always return a looping GIF whose rainbow bar travels (`renderRankAnimation`,
-12 frames, 160 ms each — a slow two second sweep rather than a flicker). The GIF is only dropped for a
-still PNG when it would exceed 7.5 MB, which Discord refuses to upload.
+8 frames, 200 ms each — a slow 1.6 second sweep rather than a flicker). The card body is painted once
+and only the bar is redrawn per frame, so the GIF costs about as much as the still image. It falls
+back to a PNG when the animation misses a three second budget or would exceed 7.5 MB, which Discord
+refuses to upload.
 
 `/bio text:<...>` (aliases `ab`, `abt`, `me`) stores one line per member and `/profile` prints it under
 a `Tiểu sử` heading, wrapped to two lines.

@@ -44,13 +44,15 @@ function commandSignature(command) {
     const rest = new REST().setToken(env.DISCORD_TOKEN);
     const remote = await rest.get(route);
     const plan = planSync(body, remote);
-    if (plan.deploy) {
+    const forced = env.FORCE_COMMAND_SYNC;
+    if (plan.deploy || forced) {
         await rest.put(route, {
             body
         });
         logger.info({
             scope,
             count: body.length,
+            forced,
             ...plan
         }, 'slash commands re-registered');
     }
