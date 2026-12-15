@@ -26,10 +26,10 @@ const base = {
 };
 
 describe('renderRankCard', () => {
-  it('draws a 1120x680 PNG', async () => {
+  it('draws a 16:9 1280x720 PNG', async () => {
     const png = await renderRankCard(base);
     expect(png.subarray(1, 4).toString()).toBe('PNG');
-    expect(size(png)).toEqual({ width: 1120, height: 680 });
+    expect(size(png)).toEqual({ width: 1280, height: 720 });
   });
 
   it('still renders without an avatar or a valid background', async () => {
@@ -39,7 +39,7 @@ describe('renderRankCard', () => {
 
   it('survives a zero-length level so the bar cannot divide by zero', async () => {
     const png = await renderRankCard({ ...base, level: 0, intoLevel: 0, needed: 0 });
-    expect(size(png).width).toBe(1120);
+    expect(size(png).width).toBe(1280);
   });
 
   it('changes the output when the level changes', async () => {
@@ -63,13 +63,13 @@ describe('canvas availability', () => {
   });
 });
 
-describe('card variants', () => {
-  it('fans two cards behind the level card and keeps the profile flat', async () => {
+describe('single card output', () => {
+  it('renders exactly one 16:9 card, with no cards fanned behind it', async () => {
     const { renderRankCard } = await import('../../src/ui/rankImage.js');
-    const level = await renderRankCard({ ...base, variant: 'level' });
-    const profile = await renderRankCard({ ...base, variant: 'profile' });
+    const png = await renderRankCard(base);
+    const { width, height } = size(png);
 
-    expect(size(level)).toEqual({ width: 1120, height: 680 });
-    expect(size(profile)).toEqual({ width: 1000, height: 580 });
+    expect({ width, height }).toEqual({ width: 1280, height: 720 });
+    expect(width / height).toBeCloseTo(16 / 9, 2);
   });
 });

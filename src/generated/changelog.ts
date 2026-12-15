@@ -7,6 +7,7 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
+  { hash: '55c58e4', date: '2026-12-14', vi: "bỏ markup emoji trên card, sửa lưu nền, cho đính kèm file", en: "strip emoji markup, keep backgrounds readable, accept file uploads" },
   { hash: '89cd44a', date: '2026-12-14', vi: "card kiểu Tatsu, level có fan, profile 1 ảnh phẳng", en: "Tatsu-style cards, level fanned and profile flat" },
   { hash: '51c72aa', date: '2026-12-14', vi: "card xoay fan-out, nền ảnh 16:9 tự chọn, emoji dạng ảnh", en: "fanned card art with custom 16:9 backgrounds and image emoji" },
   { hash: 'b6b8b8b', date: '2026-12-14', vi: "cho git log chạy được khi panel chạy dưới user khác", en: "let git log run on panel checkouts owned by another user" },
@@ -21,5 +22,4 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   { hash: 'e28274e', date: '2026-12-14', vi: "làm lại /level và /profile, gộp /rank vào /level", en: "remaster /level and /profile, fold /rank into /level" },
   { hash: '62c330d', date: '2026-12-13', vi: "avatar nhỏ + timestamp Discord + changelog tự sinh", en: "small author avatar, Discord timestamps, generated changelog" },
   { hash: '00237a1', date: '2026-12-13', vi: "link commit + avatar GitHub ở footer", en: "link changelog commits and show the repo avatar in the footer" },
-  { hash: '1222845', date: '2026-12-13', vi: "bỏ link invite, đổi credit", en: "drop the invite link and credit aminaraaozora" },
 ];

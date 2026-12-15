@@ -37,6 +37,10 @@ export default {
                 extension: 'png',
                 size: 256
             })),
+            badge: await fetchAvatarBuffer(interaction.guild?.iconURL?.({
+                extension: 'png',
+                size: 128
+            }) ?? ''),
             background: await getCardBackground(target.id) ?? (target.banner ? await fetchAvatarBuffer(target.bannerURL({
                 size: 1024
             }) ?? '') : null),
@@ -48,9 +52,6 @@ export default {
             pill: t(locale, 'card.activityValue', {
                 games: (economy?.gamesPlayed ?? 0).toLocaleString(locale),
                 streak: String(economy?.dailyStreak ?? 0)
-            }),
-            repPill: t(locale, 'profile.balancePill', {
-                amount: (economy?.balance ?? 0).toLocaleString(locale)
             }),
             barLabel: t(locale, 'card.chatActivity'),
             caption: t(locale, 'level.toNext', {
@@ -82,7 +83,6 @@ export default {
                     value: guildMember?.joinedTimestamp ? timeAgo(guildMember.joinedTimestamp, locale) : '—'
                 }
             ],
-            variant: 'profile',
             roles,
             rolesLabel: t(locale, 'card.roles'),
             footer: guildMember?.joinedTimestamp ? `${t(locale, 'card.joined')} ${timeAgo(guildMember.joinedTimestamp, locale)} · ${t(locale, 'card.wagered', {

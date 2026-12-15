@@ -16,16 +16,13 @@ let canvasModule = null;
     });
     return canvasModule;
 }
-const CARD_W = 960;
-const CARD_H = 540;
-const CARD_R = 32;
+const WIDTH = 1280;
+const HEIGHT = 720;
+const CARD_R = 28;
 const FONT_DIR = resolve(process.cwd(), 'assets', 'fonts');
 const FONT_FAMILY = 'Be Vietnam Pro';
-const INK = '#16122a';
-/** Colours of the two cards tucked behind the level card, straight from the reference. */ const BEHIND = [
-    '#f0b429',
-    '#2f6df6'
-];
+const INK = '#1b1730';
+const MARGIN = 44;
 let fontsReady = false;
 function ensureFonts(fonts) {
     if (fontsReady) return;
@@ -70,13 +67,13 @@ function truncate(ctx, text, maxWidth) {
     ctx.save();
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 2;
     ctx.beginPath();
     switch(icon){
         case 'xp':
             for(let i = 0; i < 8; i += 1){
                 const angle = Math.PI / 4 * i - Math.PI / 2;
-                const radius = i % 2 === 0 ? 8 : 3.6;
+                const radius = i % 2 === 0 ? 9 : 4;
                 const x = cx + Math.cos(angle) * radius;
                 const y = cy + Math.sin(angle) * radius;
                 if (i === 0) ctx.moveTo(x, y);
@@ -86,77 +83,77 @@ function truncate(ctx, text, maxWidth) {
             ctx.fill();
             break;
         case 'chat':
-            roundedRect(ctx, cx - 8, cy - 6.5, 16, 12, 4);
+            roundedRect(ctx, cx - 9, cy - 7.5, 18, 13.5, 4.5);
             ctx.stroke();
             ctx.beginPath();
-            ctx.moveTo(cx - 3.5, cy + 5.5);
-            ctx.lineTo(cx - 6.5, cy + 9);
-            ctx.lineTo(cx + 1, cy + 5.5);
+            ctx.moveTo(cx - 4, cy + 6);
+            ctx.lineTo(cx - 7.5, cy + 10);
+            ctx.lineTo(cx + 1, cy + 6);
             ctx.stroke();
             break;
         case 'coin':
-            ctx.arc(cx, cy, 7.5, 0, Math.PI * 2);
+            ctx.arc(cx, cy, 8.5, 0, Math.PI * 2);
             ctx.stroke();
             ctx.beginPath();
-            ctx.arc(cx, cy, 2.8, 0, Math.PI * 2);
+            ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
             ctx.fill();
             break;
         case 'game':
-            roundedRect(ctx, cx - 7.5, cy - 7.5, 15, 15, 4);
+            roundedRect(ctx, cx - 8.5, cy - 8.5, 17, 17, 4.5);
             ctx.stroke();
             for (const [dx, dy] of [
                 [
-                    -3,
-                    -3
+                    -3.5,
+                    -3.5
                 ],
                 [
-                    3,
-                    -3
+                    3.5,
+                    -3.5
                 ],
                 [
-                    -3,
-                    3
+                    -3.5,
+                    3.5
                 ],
                 [
-                    3,
-                    3
+                    3.5,
+                    3.5
                 ]
             ]){
                 ctx.beginPath();
-                ctx.arc(cx + dx, cy + dy, 1.5, 0, Math.PI * 2);
+                ctx.arc(cx + dx, cy + dy, 1.7, 0, Math.PI * 2);
                 ctx.fill();
             }
             break;
         case 'clock':
-            ctx.arc(cx, cy, 7.5, 0, Math.PI * 2);
+            ctx.arc(cx, cy, 8.5, 0, Math.PI * 2);
             ctx.stroke();
             ctx.beginPath();
-            ctx.moveTo(cx, cy - 3.8);
+            ctx.moveTo(cx, cy - 4.2);
             ctx.lineTo(cx, cy);
-            ctx.lineTo(cx + 3.8, cy + 1.8);
+            ctx.lineTo(cx + 4.2, cy + 2);
             ctx.stroke();
             break;
         case 'shield':
-            ctx.moveTo(cx, cy - 8.5);
-            ctx.lineTo(cx + 7.5, cy - 4.5);
-            ctx.lineTo(cx + 7.5, cy + 2);
-            ctx.quadraticCurveTo(cx, cy + 9.5, cx, cy + 9.5);
-            ctx.quadraticCurveTo(cx, cy + 9.5, cx - 7.5, cy + 2);
-            ctx.lineTo(cx - 7.5, cy - 4.5);
+            ctx.moveTo(cx, cy - 9.5);
+            ctx.lineTo(cx + 8.5, cy - 5);
+            ctx.lineTo(cx + 8.5, cy + 2);
+            ctx.quadraticCurveTo(cx, cy + 10.5, cx, cy + 10.5);
+            ctx.quadraticCurveTo(cx, cy + 10.5, cx - 8.5, cy + 2);
+            ctx.lineTo(cx - 8.5, cy - 5);
             ctx.closePath();
             ctx.stroke();
             break;
     }
     ctx.restore();
 }
-function drawPill(ctx, x, y, text, height = 34) {
-    ctx.font = `600 16px "${FONT_FAMILY}"`;
-    const width = ctx.measureText(text).width + 28;
-    fillRounded(ctx, x, y, width, height, height / 2, 'rgba(255, 255, 255, 0.2)');
+function drawPill(ctx, x, y, text, height = 40) {
+    ctx.font = `600 18px "${FONT_FAMILY}"`;
+    const width = ctx.measureText(text).width + 34;
+    fillRounded(ctx, x, y, width, height, height / 2, 'rgba(255, 255, 255, 0.28)');
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, x + 14, y + height / 2 + 1);
+    ctx.fillText(text, x + 17, y + height / 2 + 1);
     return width;
 }
 /** `cover` crop: fills the target box without distorting the art. */ function drawCover(ctx, image, x, y, w, h) {
@@ -176,204 +173,170 @@ export async function renderRankCard(input) {
     const barLabel = plain(input.barLabel);
     const caption = plain(input.caption);
     const footer = input.footer ? plain(input.footer) : undefined;
-    const repPill = input.repPill ? plain(input.repPill) : undefined;
     const roles = (input.roles ?? []).map(plain).filter((role)=>role.length > 0);
     const rows = input.rows.map((row)=>({
             ...row,
             label: plain(row.label),
             value: plain(row.value)
         }));
-    const stacked = input.variant !== 'profile';
-    const width = stacked ? CARD_W + 160 : CARD_W + 40;
-    const height = stacked ? CARD_H + 140 : CARD_H + 40;
-    const canvas = createCanvas(width, height);
+    const canvas = createCanvas(WIDTH, HEIGHT);
     const ctx = canvas.getContext('2d');
     const art = input.background ? await loadImage(input.background).catch(()=>null) : null;
     const avatar = input.avatar ? await loadImage(input.avatar).catch(()=>null) : null;
+    const guildBadge = input.badge ? await loadImage(input.badge).catch(()=>null) : null;
     const badges = await Promise.all((input.badges ?? []).slice(0, 8).map((buffer)=>loadImage(buffer).catch(()=>null)));
-    const paintCard = ()=>{
-        roundedRect(ctx, 0, 0, CARD_W, CARD_H, CARD_R);
+    roundedRect(ctx, 0, 0, WIDTH, HEIGHT, CARD_R);
+    ctx.save();
+    ctx.clip();
+    if (art) {
+        drawCover(ctx, art, 0, 0, WIDTH, HEIGHT);
+    } else {
+        const base = ctx.createLinearGradient(0, 0, WIDTH, HEIGHT);
+        base.addColorStop(0, '#14111f');
+        base.addColorStop(0.6, hexToRgba(input.accent, 0.75));
+        base.addColorStop(1, hexToRgba(input.accent, 0.95));
+        ctx.fillStyle = base;
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    }
+    // Soft scrim: dark behind the numbers on the left, art still readable on the right.
+    const scrim = ctx.createLinearGradient(0, 0, WIDTH * 0.85, 0);
+    scrim.addColorStop(0, 'rgba(7, 6, 14, 0.9)');
+    scrim.addColorStop(0.55, 'rgba(7, 6, 14, 0.66)');
+    scrim.addColorStop(0.85, 'rgba(7, 6, 14, 0.28)');
+    scrim.addColorStop(1, 'rgba(7, 6, 14, 0.12)');
+    ctx.fillStyle = scrim;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    const top = ctx.createLinearGradient(0, 0, 0, HEIGHT);
+    top.addColorStop(0, 'rgba(7, 6, 14, 0.42)');
+    top.addColorStop(0.55, 'rgba(7, 6, 14, 0)');
+    ctx.fillStyle = top;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    ctx.restore();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = `800 44px "${FONT_FAMILY}"`;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`lvl ${input.level}`, MARGIN, 84);
+    ctx.textAlign = 'right';
+    ctx.font = `800 44px "${FONT_FAMILY}"`;
+    ctx.fillText(`#${input.rank}`, WIDTH - MARGIN, 84);
+    // Avatar: rounded square with the white frame from the reference.
+    const avatarSize = 150;
+    const avatarX = MARGIN;
+    const avatarY = 118;
+    fillRounded(ctx, avatarX - 6, avatarY - 6, avatarSize + 12, avatarSize + 12, 34, 'rgba(255, 255, 255, 0.95)');
+    if (avatar) {
         ctx.save();
+        roundedRect(ctx, avatarX, avatarY, avatarSize, avatarSize, 28);
         ctx.clip();
-        if (art) {
-            drawCover(ctx, art, 0, 0, CARD_W, CARD_H);
-        } else {
-            const base = ctx.createLinearGradient(0, 0, CARD_W, CARD_H);
-            base.addColorStop(0, '#14111f');
-            base.addColorStop(0.6, hexToRgba(input.accent, 0.75));
-            base.addColorStop(1, hexToRgba(input.accent, 0.95));
-            ctx.fillStyle = base;
-            ctx.fillRect(0, 0, CARD_W, CARD_H);
-        }
-        // Soft scrim instead of a panel box, so the art stays visible behind the numbers.
-        const scrim = ctx.createLinearGradient(0, 0, CARD_W * 0.9, 0);
-        scrim.addColorStop(0, 'rgba(7, 6, 14, 0.92)');
-        scrim.addColorStop(0.55, 'rgba(7, 6, 14, 0.72)');
-        scrim.addColorStop(0.8, 'rgba(7, 6, 14, 0.3)');
-        scrim.addColorStop(1, 'rgba(7, 6, 14, 0.12)');
-        ctx.fillStyle = scrim;
-        ctx.fillRect(0, 0, CARD_W, CARD_H);
-        const top = ctx.createLinearGradient(0, 0, 0, CARD_H);
-        top.addColorStop(0, 'rgba(7, 6, 14, 0.45)');
-        top.addColorStop(0.5, 'rgba(7, 6, 14, 0)');
-        ctx.fillStyle = top;
-        ctx.fillRect(0, 0, CARD_W, CARD_H);
+        drawCover(ctx, avatar, avatarX, avatarY, avatarSize, avatarSize);
         ctx.restore();
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'alphabetic';
-        ctx.font = `800 44px "${FONT_FAMILY}"`;
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(`lvl ${input.level}`, 40, 74);
-        ctx.textAlign = 'right';
-        ctx.font = `800 40px "${FONT_FAMILY}"`;
-        ctx.fillText(`#${input.rank}`, CARD_W - 40, 70);
-        // Avatar: rounded square with the white frame from the reference.
-        const avatarSize = 132;
-        const avatarX = 40;
-        const avatarY = 96;
-        fillRounded(ctx, avatarX - 5, avatarY - 5, avatarSize + 10, avatarSize + 10, 32, 'rgba(255, 255, 255, 0.95)');
-        if (avatar) {
-            ctx.save();
-            roundedRect(ctx, avatarX, avatarY, avatarSize, avatarSize, 27);
-            ctx.clip();
-            drawCover(ctx, avatar, avatarX, avatarY, avatarSize, avatarSize);
-            ctx.restore();
-        } else {
-            fillRounded(ctx, avatarX, avatarY, avatarSize, avatarSize, 27, hexToRgba('#ffffff', 0.2));
-            ctx.font = `800 54px "${FONT_FAMILY}"`;
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(displayName.slice(0, 1).toUpperCase(), avatarX + avatarSize / 2, avatarY + avatarSize / 2 + 4);
-        }
-        drawPill(ctx, avatarX, avatarY + avatarSize + 18, pill);
-        const columnX = 204;
-        const columnRight = CARD_W - 40;
-        const barW = 600;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'alphabetic';
-        ctx.font = `700 28px "${FONT_FAMILY}"`;
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(truncate(ctx, displayName, 420), columnX, 132);
-        ctx.font = `500 16px "${FONT_FAMILY}"`;
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-        ctx.fillText(truncate(ctx, `@${handle}`, 420), columnX, 160);
-        const barY = 176;
-        const barH = 26;
-        fillRounded(ctx, columnX, barY, barW, barH, barH / 2, 'rgba(255, 255, 255, 0.55)');
-        const ratio = input.needed > 0 ? Math.min(1, Math.max(0, input.intoLevel / input.needed)) : 0;
-        if (ratio > 0) {
-            fillRounded(ctx, columnX, barY, Math.max(barH, barW * ratio), barH, barH / 2, '#ffffff');
-        }
-        fillRounded(ctx, columnX + 4, barY + 4, 34, barH - 8, (barH - 8) / 2, hexToRgba(INK, 0.14));
-        ctx.textAlign = 'left';
+    } else {
+        fillRounded(ctx, avatarX, avatarY, avatarSize, avatarSize, 28, hexToRgba('#ffffff', 0.2));
+        ctx.font = `800 62px "${FONT_FAMILY}"`;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.font = `700 11px "${FONT_FAMILY}"`;
-        ctx.fillStyle = INK;
-        ctx.fillText('xp', columnX + 13, barY + barH / 2 + 1);
+        ctx.fillText(displayName.slice(0, 1).toUpperCase(), avatarX + avatarSize / 2, avatarY + avatarSize / 2 + 4);
+    }
+    drawPill(ctx, avatarX, avatarY + avatarSize + 20, pill);
+    const columnX = avatarX + avatarSize + 38;
+    const columnRight = WIDTH - MARGIN;
+    // Guild badge, mirroring the server icon Tatsu puts in front of the name.
+    let nameX = columnX;
+    if (guildBadge) {
+        const badgeSize = 42;
+        ctx.save();
+        roundedRect(ctx, columnX, 118, badgeSize, badgeSize, 12);
+        ctx.clip();
+        drawCover(ctx, guildBadge, columnX, 118, badgeSize, badgeSize);
+        ctx.restore();
+        nameX = columnX + badgeSize + 16;
+    }
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = `700 34px "${FONT_FAMILY}"`;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(truncate(ctx, displayName, columnRight - nameX - 220), nameX, 158);
+    ctx.font = `500 18px "${FONT_FAMILY}"`;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
+    ctx.fillText(truncate(ctx, `@${handle}`, columnRight - nameX - 220), nameX, 190);
+    const barX = columnX;
+    const barY = 212;
+    const barW = columnRight - columnX;
+    const barH = 36;
+    fillRounded(ctx, barX, barY, barW, barH, barH / 2, 'rgba(255, 255, 255, 0.55)');
+    const ratio = input.needed > 0 ? Math.min(1, Math.max(0, input.intoLevel / input.needed)) : 0;
+    if (ratio > 0) {
+        fillRounded(ctx, barX, barY, Math.max(barH, barW * ratio), barH, barH / 2, '#ffffff');
+    }
+    fillRounded(ctx, barX + 6, barY + 6, 48, barH - 12, (barH - 12) / 2, hexToRgba(INK, 0.16));
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = `700 15px "${FONT_FAMILY}"`;
+    ctx.fillStyle = INK;
+    ctx.fillText('xp', barX + 19, barY + barH / 2 + 1);
+    ctx.textAlign = 'right';
+    ctx.font = `700 19px "${FONT_FAMILY}"`;
+    ctx.fillText(`${input.intoLevel.toLocaleString('vi-VN')} / ${input.needed.toLocaleString('vi-VN')}`, barX + barW - 22, barY + barH / 2 + 1);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = `600 19px "${FONT_FAMILY}"`;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+    ctx.fillText(truncate(ctx, barLabel, 320), barX, 288);
+    ctx.textAlign = 'right';
+    ctx.font = `500 17px "${FONT_FAMILY}"`;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+    ctx.fillText(truncate(ctx, caption, 460), barX + barW, 288);
+    ctx.textBaseline = 'middle';
+    rows.slice(0, 4).forEach((row, index)=>{
+        const y = 344 + index * 48;
+        fillRounded(ctx, barX, y - 17, 34, 34, 17, 'rgba(255, 255, 255, 0.15)');
+        drawIcon(ctx, row.icon, barX + 17, y, '#ffffff');
+        ctx.textAlign = 'left';
+        ctx.font = `600 19px "${FONT_FAMILY}"`;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.76)';
+        ctx.fillText(truncate(ctx, row.label, 200), barX + 50, y + 1);
         ctx.textAlign = 'right';
-        ctx.font = `700 14px "${FONT_FAMILY}"`;
-        ctx.fillStyle = INK;
-        ctx.fillText(`${input.intoLevel.toLocaleString('vi-VN')} / ${input.needed.toLocaleString('vi-VN')}`, columnX + barW - 14, barY + barH / 2 + 1);
+        ctx.font = `700 19px "${FONT_FAMILY}"`;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(truncate(ctx, row.value, 240), 820, y + 1);
+    });
+    if (roles.length > 0) {
         ctx.textAlign = 'left';
         ctx.textBaseline = 'alphabetic';
         ctx.font = `600 15px "${FONT_FAMILY}"`;
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-        ctx.fillText(truncate(ctx, barLabel, 220), columnX, 224);
-        ctx.textAlign = 'right';
-        ctx.font = `500 13px "${FONT_FAMILY}"`;
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.58)';
-        ctx.fillText(truncate(ctx, caption, 240), columnX + barW, 224);
-        ctx.textBaseline = 'middle';
-        rows.slice(0, 4).forEach((row, index)=>{
-            const y = 266 + index * 40;
-            fillRounded(ctx, columnX, y - 15, 30, 30, 15, 'rgba(255, 255, 255, 0.14)');
-            drawIcon(ctx, row.icon, columnX + 15, y, '#ffffff');
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
+        ctx.fillText(input.rolesLabel ?? 'roles', 860, 344);
+        roles.slice(0, 3).forEach((role, index)=>{
+            const y = 356 + index * 38;
+            ctx.font = `600 15px "${FONT_FAMILY}"`;
+            const label = truncate(ctx, role, 300);
+            const w = ctx.measureText(label).width + 28;
+            fillRounded(ctx, 860, y, w, 30, 15, 'rgba(255, 255, 255, 0.17)');
             ctx.textAlign = 'left';
-            ctx.font = `600 16px "${FONT_FAMILY}"`;
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.74)';
-            ctx.fillText(truncate(ctx, row.label, 150), columnX + 42, y + 1);
-            ctx.textAlign = 'right';
-            ctx.font = `700 16px "${FONT_FAMILY}"`;
+            ctx.textBaseline = 'middle';
             ctx.fillStyle = '#ffffff';
-            ctx.fillText(truncate(ctx, row.value, 190), columnX + 330, y + 1);
+            ctx.fillText(label, 874, y + 16);
         });
-        if (repPill) {
-            ctx.font = `600 16px "${FONT_FAMILY}"`;
-            const pillW = ctx.measureText(repPill).width + 28;
-            drawPill(ctx, columnRight - pillW, 258, repPill, 34);
-        }
-        if (roles.length > 0) {
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'alphabetic';
-            ctx.font = `600 13px "${FONT_FAMILY}"`;
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
-            ctx.fillText(input.rolesLabel ?? 'roles', columnRight - 300, 320);
-            roles.slice(0, 3).forEach((role, index)=>{
-                const y = 330 + index * 32;
-                ctx.font = `600 13px "${FONT_FAMILY}"`;
-                const label = truncate(ctx, role, 240);
-                const w = ctx.measureText(label).width + 24;
-                fillRounded(ctx, columnRight - 300, y, w, 26, 13, 'rgba(255, 255, 255, 0.16)');
-                ctx.textAlign = 'left';
-                ctx.textBaseline = 'middle';
-                ctx.fillStyle = '#ffffff';
-                ctx.fillText(label, columnRight - 288, y + 14);
-            });
-        }
-        const drawn = badges.filter((image)=>image !== null);
-        if (drawn.length > 0) {
-            const size = 34;
-            const gap = 9;
-            const startX = columnX;
-            drawn.forEach((image, index)=>{
-                ctx.drawImage(image, startX + index * (size + gap), CARD_H - 104, size, size);
-            });
-        }
-        if (footer) {
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'alphabetic';
-            ctx.font = `500 13px "${FONT_FAMILY}"`;
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
-            ctx.fillText(truncate(ctx, footer, 520), columnX, CARD_H - 26);
-        }
-    };
-    if (!stacked) {
-        ctx.save();
-        ctx.translate(20, 20);
-        paintCard();
-        ctx.restore();
-        return canvas.encode('png');
     }
-    const centerX = width / 2;
-    const centerY = height / 2;
-    const behind = [
-        {
-            angle: -9,
-            dx: 62,
-            dy: 86,
-            color: BEHIND[1]
-        },
-        {
-            angle: -6,
-            dx: 32,
-            dy: 44,
-            color: BEHIND[0]
-        }
-    ];
-    for (const layer of behind){
-        ctx.save();
-        ctx.translate(centerX + layer.dx, centerY + layer.dy);
-        ctx.rotate(layer.angle * Math.PI / 180);
-        fillRounded(ctx, -CARD_W / 2, -CARD_H / 2, CARD_W, CARD_H, CARD_R, layer.color);
-        ctx.restore();
+    const drawn = badges.filter((image)=>image !== null);
+    if (drawn.length > 0) {
+        const size = 52;
+        const gap = 12;
+        const total = drawn.length * (size + gap) - gap;
+        const startX = columnRight - total;
+        drawn.forEach((image, index)=>{
+            ctx.drawImage(image, startX + index * (size + gap), 600, size, size);
+        });
     }
-    ctx.save();
-    ctx.translate(centerX, centerY);
-    ctx.rotate(-3 * Math.PI / 180);
-    ctx.translate(-CARD_W / 2, -CARD_H / 2);
-    paintCard();
-    ctx.restore();
+    if (footer) {
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.font = `500 15px "${FONT_FAMILY}"`;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.fillText(truncate(ctx, footer, 640), MARGIN, 690);
+    }
     return canvas.encode('png');
 }
 /** Crop any image to a 16:9 canvas so `/background` art never stretches on the card. */ export async function normalizeBackground(buffer, width = 1600) {

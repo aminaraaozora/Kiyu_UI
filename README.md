@@ -292,19 +292,22 @@ k help
 
 #### Canvas cards for `/level` and `/profile`
 
-Both commands answer with a single PNG and nothing else: no embed, no text card. The style follows
-the reference art: member art full-bleed under a soft scrim, `lvl N` top-left, `#rank` top-right, a
-rounded-square avatar with a white frame, an `xp` chip and right-aligned numbers inside the bar, then
-icon rows, a pill, and a row of custom emoji.
+Both commands answer with a single 1280x720 (16:9) PNG and nothing else: no embed, no text card, no
+cards stacked behind it. The arrangement follows the reference art:
 
-- `/level` (1120x680) fans two cards behind the art — gold and blue, rotated -6°/-9° — and tilts the
-  card itself -3°.
-- `/profile` (1000x580) is one flat card with no cards behind it, adding kcoin, roles and the pill.
+- `lvl N` top-left, `#rank` top-right.
+- Avatar as a rounded square with a white frame on the left, the rep/activity pill under it.
+- Guild icon, display name and `@handle` beside the avatar.
+- A full-width XP bar with the `xp` chip and the numbers inside it, `barLabel` on the left and the
+  next-role hint on the right.
+- Icon rows (`Global XP`, `Chat Activity`, kcoin, join date) with values in a right column, role chips
+  further right, and a row of custom emoji along the bottom right.
+
+`/level` shows level, XP and join date; `/profile` adds kcoin, roles and the emoji row.
 
 Art comes from `/background file:<attachment>` or `/background url:<link>`, which fetches the image,
 crops it to 16:9 and stores it as base64 per user in Mongo (`CardBackground`) — base64 rather than a
-BSON Binary so a lean read always returns something the renderer can decode. Without a stored background the member banner is used, and
-without a banner the card falls back to a gradient in the command accent.
+BSON Binary so a lean read always returns something the renderer can decode.
 
 Emoji on the card are **images**, not glyphs: `src/ui/emojiImages.ts` pulls each application emoji as
 a PNG from the Discord CDN and caches it, so the badge row renders on hosts whose Skia build has no

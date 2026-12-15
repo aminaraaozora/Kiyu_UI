@@ -30,6 +30,7 @@ export default {
       displayName: target.displayName,
       handle: target.username,
       avatar: await fetchAvatarBuffer(target.displayAvatarURL({ extension: 'png', size: 256 })),
+      badge: await fetchAvatarBuffer(interaction.guild?.iconURL?.({ extension: 'png', size: 128 }) ?? ''),
       background:
         (await getCardBackground(target.id)) ??
         (target.banner ? await fetchAvatarBuffer(target.bannerURL({ size: 1024 }) ?? '') : null),
@@ -53,7 +54,6 @@ export default {
           value: guildMember?.joinedTimestamp ? timeAgo(guildMember.joinedTimestamp, locale) : '—',
         },
       ],
-      variant: 'level',
       badges: await emojiImages(8),
     });
 
