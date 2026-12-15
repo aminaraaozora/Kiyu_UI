@@ -7,6 +7,7 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
+  { hash: '5f32b01', date: '2026-12-15', vi: "tieu su cho profile, ten level lay nickname server, rainbow cham hon", en: "bio line, server nickname on level card, slower rainbow" },
   { hash: '355b3b6', date: '2026-12-15', vi: "banner lên cấp, font Minecraft, thanh XP rainbow (GIF), sửa /background", en: "level-up banner, pixel font, rainbow GIF bar, per-card art fix" },
   { hash: '86b81b1', date: '2026-12-15', vi: "card level hình chữ nhật, profile hình vuông, nền riêng từng card", en: "wide level card, square profile card, per-card backgrounds" },
   { hash: '92822f1', date: '2026-12-15', vi: "mỗi lệnh trả về 1 card 16:9, sắp xếp theo Tatsu", en: "one 16:9 card per command, Tatsu arrangement" },
@@ -21,5 +22,4 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   { hash: '015b42e', date: '2026-12-14', vi: "Revert \"chore: drop the canvas dependency after the revert\"", en: "Revert \"chore: drop the canvas dependency after the revert\"" },
   { hash: '8981e18', date: '2026-12-14', vi: "bỏ dependency canvas sau khi revert", en: "drop the canvas dependency after the revert" },
   { hash: '17e3f76', date: '2026-12-14', vi: "Revert \"feat(ui): draw /level and /profile with canvas instead of text cards\"", en: "Revert \"feat(ui): draw /level and /profile with canvas instead of text cards\"" },
-  { hash: '49c8c1d', date: '2026-12-14', vi: "vẽ card /level và /profile bằng canvas", en: "draw /level and /profile with canvas instead of text cards" },
 ];

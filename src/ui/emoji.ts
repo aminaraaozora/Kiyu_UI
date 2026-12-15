@@ -22,6 +22,11 @@ export function emojiEntries(): EmojiEntry[] {
   });
 }
 
+/** Add a single emoji to the cache, used when the bot uploads one at runtime. */
+export function setEmojiEntry(name: EmojiName, entry: EmojiEntry): void {
+  cache.set(name, entry);
+}
+
 export function clearEmojiCache(): void {
   cache.clear();
 }

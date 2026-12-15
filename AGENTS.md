@@ -88,6 +88,10 @@ bot and `deploy-commands.ts` stop at `assertRuntimeEnv()`, so command loading ca
 - `interaction.member` may be an API payload; cast to `GuildMember` in helpers.
 - Money paths must stay atomic (`$inc` + balance guard in `findOneAndUpdate`). Never read-modify-write
   a balance outside a transaction/repository helper.
+- Card text goes through `plain()` (`src/ui/plainText.ts`): Discord markup is stripped, unicode emoji
+  are kept and rendered by the Twemoji COLR font registered as `Kiyu Emoji`.
+- Ten starter emojis are uploaded automatically on boot (`src/core/emojiStarter.ts`); `emo()` falls
+  back to unicode only when an upload fails.
 - Scope gate: no `EmbedBuilder`, no HTTP server/dashboard, no forbidden gameplay commands. Prefix
   commands are supported. Tests enforce the embed/dashboard gates.
 - Command registration compares names **and** option signatures (`planSync` in `src/core/commandSync.ts`),

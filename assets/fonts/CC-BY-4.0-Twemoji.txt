@@ -1,0 +1,5 @@
+Twemoji.Mozilla.ttf — Twemoji COLR color emoji font
+Copyright 2020 Mozilla Foundation, graphics by Twitter, Inc and other contributors.
+Licensed under Creative Commons Attribution 4.0 International (CC-BY 4.0).
+https://github.com/mozilla/twemoji-colr
+https://creativecommons.org/licenses/by/4.0/

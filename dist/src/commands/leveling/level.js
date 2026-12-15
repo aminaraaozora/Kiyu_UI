@@ -70,7 +70,7 @@ export default {
                 }
             ],
             variant: 'level',
-            badges: await emojiImages(8)
+            badges: await emojiImages(10)
         }, {
             animated
         });

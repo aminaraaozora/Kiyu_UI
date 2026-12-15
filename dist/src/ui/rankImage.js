@@ -33,8 +33,12 @@ let canvasModule = null;
 }
 const CARD_R = 28;
 const FONT_DIR = resolve(process.cwd(), 'assets', 'fonts');
-/** Silkscreen gives the Minecraft look; Be Vietnam Pro covers the glyphs it lacks. */ const FONT_FAMILY = '"Kiyu Pixel", "Be Vietnam Pro"';
+/**
+ * Silkscreen gives the Minecraft look, Be Vietnam Pro covers Vietnamese diacritics and
+ * Twemoji paints the emoji: Skia falls back per glyph, so one stack handles all three.
+ */ const FONT_FAMILY = '"Kiyu Pixel", "Be Vietnam Pro", "Kiyu Emoji"';
 const PIXEL_FONT = 'Kiyu Pixel';
+const EMOJI_FONT = 'Kiyu Emoji';
 const ANIMATION_FRAMES = 12;
 /** Slower travel: a full hue cycle takes about two seconds. */ const ANIMATION_DELAY_MS = 160;
 let fontsReady = false;
@@ -44,7 +48,7 @@ function ensureFonts(canvasModule) {
     try {
         for (const file of readdirSync(FONT_DIR)){
             if (!file.endsWith('.ttf')) continue;
-            const family = file.startsWith('Silkscreen') ? PIXEL_FONT : 'Be Vietnam Pro';
+            const family = file.startsWith('Silkscreen') ? PIXEL_FONT : file.startsWith('Twemoji') ? EMOJI_FONT : 'Be Vietnam Pro';
             canvasModule.GlobalFonts.registerFromPath(resolve(FONT_DIR, file), family);
         }
     } catch  {
@@ -292,10 +296,10 @@ const LEVEL_METRICS = {
     pillBesideBar: false,
     emoji: {
         x: 0,
-        y: 424,
-        size: 44,
-        gap: 10,
-        columns: 8,
+        y: 420,
+        size: 42,
+        gap: 9,
+        columns: 10,
         align: 'right'
     },
     footer: {

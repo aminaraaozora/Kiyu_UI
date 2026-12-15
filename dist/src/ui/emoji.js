@@ -16,6 +16,9 @@ const cache = new Map();
         ] : [];
     });
 }
+/** Add a single emoji to the cache, used when the bot uploads one at runtime. */ export function setEmojiEntry(name, entry) {
+    cache.set(name, entry);
+}
 export function clearEmojiCache() {
     cache.clear();
 }

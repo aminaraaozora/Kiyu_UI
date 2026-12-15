@@ -327,8 +327,16 @@ Emoji on the card are **images**, not glyphs: `src/ui/emojiImages.ts` pulls each
 a PNG from the Discord CDN and caches it, so the badge row renders on hosts whose Skia build has no
 emoji font.
 
-Text is passed through `plain()` (`src/ui/plainText.ts`) first: role names such as
-`<:crown:123> | Owner` and unicode emoji would otherwise be drawn literally on the canvas.
+Text is passed through `plain()` (`src/ui/plainText.ts`) first: Discord markup such as
+`<:crown:123>` and `@everyone` would otherwise be drawn literally on the canvas. **Unicode emoji are
+kept** and painted in colour — the font stack ends in the vendored Twemoji COLR face
+(`assets/fonts/Twemoji.Mozilla.ttf`, CC-BY 4.0), so `Tích cực 5k/1 ngày 🎉` and emoji in a bio or role
+name render as artwork instead of tofu.
+
+On boot the bot sets up **ten custom emojis** itself (`src/core/emojiStarter.ts`): `kcoin`, `star`,
+`gem`, `crown`, `cherry`, `seven`, `spade`, `heart`, `diamond`, `club` are uploaded as application
+emojis when missing, recorded in Mongo and cached, so the card row and `emo()` work on a fresh
+install with no manual upload. `/level` shows all ten, `/profile` shows them 3x3.
 
 Level-ups announce with a banner image (`renderLevelUpBanner`): the old level, an arrow, the new level
 in hexagons, `Level up!` and the member avatar, next to the mention text.
