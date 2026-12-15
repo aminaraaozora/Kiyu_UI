@@ -45,7 +45,7 @@ function fakeInteraction() {
         guild: { id: 'g1' },
         roles: { cache: new Map([['g1', role('g1', 0)], ['r1', role('r1', 9)]]) },
       },
-      options: { getUser: () => null, getMember: () => null },
+      options: { getUser: () => null, getMember: () => null, getBoolean: () => null },
     },
   };
 }

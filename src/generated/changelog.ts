@@ -7,6 +7,7 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
+  { hash: '86b81b1', date: '2026-12-15', vi: "card level hình chữ nhật, profile hình vuông, nền riêng từng card", en: "wide level card, square profile card, per-card backgrounds" },
   { hash: '92822f1', date: '2026-12-15', vi: "mỗi lệnh trả về 1 card 16:9, sắp xếp theo Tatsu", en: "one 16:9 card per command, Tatsu arrangement" },
   { hash: '55c58e4', date: '2026-12-14', vi: "bỏ markup emoji trên card, sửa lưu nền, cho đính kèm file", en: "strip emoji markup, keep backgrounds readable, accept file uploads" },
   { hash: '89cd44a', date: '2026-12-14', vi: "card kiểu Tatsu, level có fan, profile 1 ảnh phẳng", en: "Tatsu-style cards, level fanned and profile flat" },
@@ -21,5 +22,4 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   { hash: '17e3f76', date: '2026-12-14', vi: "Revert \"feat(ui): draw /level and /profile with canvas instead of text cards\"", en: "Revert \"feat(ui): draw /level and /profile with canvas instead of text cards\"" },
   { hash: '49c8c1d', date: '2026-12-14', vi: "vẽ card /level và /profile bằng canvas", en: "draw /level and /profile with canvas instead of text cards" },
   { hash: 'e28274e', date: '2026-12-14', vi: "làm lại /level và /profile, gộp /rank vào /level", en: "remaster /level and /profile, fold /rank into /level" },
-  { hash: '62c330d', date: '2026-12-13', vi: "avatar nhỏ + timestamp Discord + changelog tự sinh", en: "small author avatar, Discord timestamps, generated changelog" },
 ];

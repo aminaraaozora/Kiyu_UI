@@ -39,7 +39,7 @@ describe('/level without canvas', () => {
         displayAvatarURL: () => 'https://cdn.discordapp.com/avatars/1/a.png',
       },
       member: null,
-      options: { getUser: () => null, getMember: () => null },
+      options: { getUser: () => null, getMember: () => null, getBoolean: () => null },
     } as never);
 
     expect(edited[0]?.components).toHaveLength(1);

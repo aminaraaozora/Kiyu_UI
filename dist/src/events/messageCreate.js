@@ -1,10 +1,11 @@
-import { Events } from 'discord.js';
+import { AttachmentBuilder, Events } from 'discord.js';
 import { getConfig } from '../db/repositories/guildConfigRepo.js';
 import { grantXp } from '../services/leveling/levelingService.js';
 import { roleRewardsFor } from '../services/leveling/xp.js';
 import { dropService } from '../services/drops/dropService.js';
 import { routeMessage } from '../services/ai/router.js';
 import { levelUpCard, dropCard } from '../ui/cards.js';
+import { fetchAvatarBuffer, renderLevelUpBanner } from '../ui/rankImage.js';
 import { logger } from '../core/logger.js';
 import { NOTICE_TTL_MS, parsePrefix, runPrefixCommand, wrongPrefixCommand } from '../core/prefix.js';
 import { t } from '../core/i18n.js';
@@ -12,6 +13,7 @@ import { card } from '../ui/cv2.js';
 import { emo } from '../ui/emoji.js';
 import { Colors } from '../ui/theme.js';
 import { repostSticky } from '../services/sticky/stickyService.js';
+const ACCENT = `#${Colors.leveling.toString(16).padStart(6, '0')}`;
 const DROP_TTL_MS = 60_000;
 const HINT_COOLDOWN_S = 60;
 let warnedNoContent = false;
@@ -54,6 +56,36 @@ async function announceLevelUp(client, message, cfg, level, locale) {
     try {
         const channel = await client.channels.fetch(targetId);
         if (!channel?.isSendable()) return;
+        const text = t(locale, 'level.up.body', {
+            user: `<@${message.author.id}>`,
+            level
+        });
+        const banner = await renderLevelUpBanner({
+            from: Math.max(1, level - 1),
+            to: level,
+            avatar: await fetchAvatarBuffer(message.author.displayAvatarURL({
+                extension: 'png',
+                size: 256
+            })),
+            accent: ACCENT,
+            label: t(locale, 'level.up.title')
+        }).catch(()=>null);
+        if (banner) {
+            await channel.send({
+                content: text,
+                files: [
+                    new AttachmentBuilder(banner, {
+                        name: 'level-up.png'
+                    })
+                ],
+                allowedMentions: {
+                    users: [
+                        message.author.id
+                    ]
+                }
+            });
+            return;
+        }
         await channel.send(levelUpCard({
             locale,
             userId: message.author.id,

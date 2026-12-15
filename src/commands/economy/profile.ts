@@ -18,7 +18,8 @@ export default {
   data: new SlashCommandBuilder()
     .setName('profile')
     .setDescription('Hồ sơ: cấp độ, kcoin, hoạt động và vai trò')
-    .addUserOption((o) => o.setName('user').setDescription('Thành viên cần xem')),
+    .addUserOption((o) => o.setName('user').setDescription('Thành viên cần xem'))
+    .addBooleanOption((o) => o.setName('animated').setDescription('Thanh XP chuyển màu (trả về GIF)')),
   aliases: ['pr'],
   async execute(interaction) {
     await interaction.deferReply();
@@ -45,7 +46,8 @@ export default {
       displayName: target.displayName,
       handle: target.username,
       avatar: await fetchAvatarBuffer(target.displayAvatarURL({ extension: 'png', size: 256 })),
-      badge: await fetchAvatarBuffer(interaction.guild?.iconURL?.({ extension: 'png', size: 128 }) ?? ''),
+      serverIcon: await fetchAvatarBuffer(interaction.guild?.iconURL?.({ extension: 'png', size: 256 }) ?? ''),
+      serverName: interaction.guild?.name,
       background:
         (await getCardBackground(target.id, 'profile')) ??
         (target.banner ? await fetchAvatarBuffer(target.bannerURL({ size: 1024 }) ?? '') : null),
@@ -73,11 +75,6 @@ export default {
           label: t(locale, 'card.kcoin'),
           value: t(locale, 'card.kcoinValue', { amount: (economy?.balance ?? 0).toLocaleString(locale) }),
         },
-        {
-          icon: 'clock',
-          label: t(locale, 'card.joined'),
-          value: guildMember?.joinedTimestamp ? timeAgo(guildMember.joinedTimestamp, locale) : '—',
-        },
       ],
       roles,
       rolesLabel: t(locale, 'card.roles'),
@@ -86,7 +83,7 @@ export default {
             amount: (economy?.totalWagered ?? 0).toLocaleString(locale),
           })}`
         : undefined,
-    });
+    }, { animated: interaction.options.getBoolean('animated') ?? false });
 
     if (!attachment) {
       await interaction.editReply(

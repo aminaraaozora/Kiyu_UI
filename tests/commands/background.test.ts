@@ -97,6 +97,17 @@ describe('/background', () => {
     expect((setBackground.mock.calls[0] as unknown as [string, string])[1]).toBe('profile');
   });
 
+  it('accepts an image served as octet-stream by the CDN', async () => {
+    setBackground.mockClear();
+    vi.stubGlobal('fetch', async () => new Response(PNG_1PX, { headers: { 'content-type': 'application/octet-stream' } }));
+    const command = (await import('../../src/commands/utility/background.js')).default;
+    const { handler } = interaction({ url: 'https://example.com/art.png', card: 'level' });
+
+    await command.execute(handler as never);
+
+    expect(setBackground).toHaveBeenCalledTimes(1);
+  });
+
   it('warns when the source ratio does not match the card', async () => {
     setBackground.mockClear();
     // 1x1 PNG against the 2:1 level card.

@@ -1,9 +1,23 @@
 import { readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { AttachmentBuilder } from 'discord.js';
+import * as gifencNamespace from 'gifenc';
 import { logger } from '../core/logger.js';
-import { plain } from './plainText.js';
 import { drawLowPoly } from './lowPoly.js';
+import { plain } from './plainText.js';
+/**
+ * The ESM build exports named functions while the CJS build hides them behind a default
+ * object, so pick whichever shape this loader handed us.
+ */ function gifApi() {
+    const namespace = gifencNamespace;
+    const fallback = typeof namespace.default === 'object' ? namespace.default : {};
+    const pick = (key)=>namespace[key] ?? fallback[key];
+    return {
+        GIFEncoder: pick('GIFEncoder'),
+        quantize: pick('quantize'),
+        applyPalette: pick('applyPalette')
+    };
+}
 let canvasModule = null;
 /**
  * Native Skia bindings are optional on hosts that never ran `npm install`.
@@ -19,15 +33,19 @@ let canvasModule = null;
 }
 const CARD_R = 28;
 const FONT_DIR = resolve(process.cwd(), 'assets', 'fonts');
-const FONT_FAMILY = 'Be Vietnam Pro';
-const INK = '#1b1730';
+/** Silkscreen gives the Minecraft look; Be Vietnam Pro covers the glyphs it lacks. */ const FONT_FAMILY = '"Kiyu Pixel", "Be Vietnam Pro"';
+const PIXEL_FONT = 'Kiyu Pixel';
+const ANIMATION_FRAMES = 12;
+const ANIMATION_DELAY_MS = 70;
 let fontsReady = false;
-function ensureFonts(fonts) {
+function ensureFonts(canvasModule) {
     if (fontsReady) return;
     fontsReady = true;
     try {
         for (const file of readdirSync(FONT_DIR)){
-            if (file.endsWith('.ttf')) fonts.registerFromPath(resolve(FONT_DIR, file), FONT_FAMILY);
+            if (!file.endsWith('.ttf')) continue;
+            const family = file.startsWith('Silkscreen') ? PIXEL_FONT : 'Be Vietnam Pro';
+            canvasModule.GlobalFonts.registerFromPath(resolve(FONT_DIR, file), family);
         }
     } catch  {
     // No vendored font: the platform default still renders, just without the brand look.
@@ -54,6 +72,17 @@ function fillRounded(ctx, x, y, w, h, r, fill) {
     roundedRect(ctx, x, y, w, h, r);
     ctx.fillStyle = fill;
     ctx.fill();
+}
+function polygonPath(ctx, cx, cy, radius, sides) {
+    ctx.beginPath();
+    for(let i = 0; i < sides; i += 1){
+        const angle = Math.PI * 2 * i / sides - Math.PI / 2;
+        const x = cx + Math.cos(angle) * radius;
+        const y = cy + Math.sin(angle) * radius;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
 }
 function truncate(ctx, text, maxWidth) {
     if (ctx.measureText(text).width <= maxWidth) return text;
@@ -145,13 +174,13 @@ function truncate(ctx, text, maxWidth) {
     ctx.restore();
 }
 function drawPill(ctx, x, y, text, height = 40) {
-    ctx.font = `600 18px "${FONT_FAMILY}"`;
+    ctx.font = `400 ${Math.round(height * 0.44)}px ${FONT_FAMILY}`;
     const width = ctx.measureText(text).width + 34;
-    fillRounded(ctx, x, y, width, height, height / 2, 'rgba(255, 255, 255, 0.28)');
+    fillRounded(ctx, x, y, width, height, height / 2, 'rgba(255, 255, 255, 0.26)');
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, x + 17, y + height / 2 + 1);
+    ctx.fillText(text, x + 17, y + height / 2 + 2);
     return width;
 }
 /** `cover` crop: fills the target box without distorting the art. */ function drawCover(ctx, image, x, y, w, h) {
@@ -160,63 +189,89 @@ function drawPill(ctx, x, y, text, height = 40) {
     const dh = image.height * scale;
     ctx.drawImage(image, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
 }
+/** Rainbow XP bar: the hue offset is what makes the animation travel. */ function drawBar(ctx, x, y, w, h, ratio, phase) {
+    fillRounded(ctx, x, y, w, h, h / 2, 'rgba(255, 255, 255, 0.2)');
+    const filled = Math.max(h, w * Math.min(1, Math.max(0, ratio)));
+    ctx.save();
+    roundedRect(ctx, x, y, filled, h, h / 2);
+    ctx.clip();
+    const gradient = ctx.createLinearGradient(x, y, x + w, y);
+    for(let i = 0; i <= 6; i += 1){
+        gradient.addColorStop(i / 6, `hsl(${(phase + i * 60) % 360}, 92%, 62%)`);
+    }
+    ctx.fillStyle = gradient;
+    ctx.fillRect(x, y, filled, h);
+    ctx.restore();
+    roundedRect(ctx, x, y, filled, h, h / 2);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    const chipW = Math.round(h * 1.45);
+    fillRounded(ctx, x + 6, y + 6, chipW, h - 12, (h - 12) / 2, 'rgba(10, 8, 20, 0.55)');
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = `400 ${Math.round(h * 0.4)}px ${FONT_FAMILY}`;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('xp', x + 6 + Math.round(chipW * 0.3), y + h / 2 + 1);
+}
 const LEVEL_METRICS = {
     width: 1024,
     height: 512,
-    lvl: {
+    level: {
         x: 36,
-        y: 66,
-        size: 38
+        y: 68,
+        size: 40
     },
     rank: {
         x: 988,
-        y: 66,
-        size: 38
+        y: 68,
+        size: 40
     },
     avatar: {
         x: 36,
-        y: 92,
+        y: 96,
         size: 132,
         radius: 26
     },
-    badge: {
-        x: 198,
-        y: 88,
-        size: 38
+    server: {
+        x: 866,
+        y: 250,
+        size: 118
     },
     name: {
         x: 198,
-        y: 130,
-        size: 30
+        y: 138,
+        size: 34
     },
     handle: {
-        y: 158,
-        size: 16
+        y: 170,
+        size: 17
     },
     bar: {
         x: 198,
-        y: 176,
+        y: 190,
         w: 790,
-        h: 30
+        h: 32
     },
     label: {
-        y: 238,
-        size: 17
+        y: 252,
+        size: 18
     },
     caption: {
-        size: 15
+        size: 16,
+        right: 830
     },
     row: {
-        startY: 284,
+        startY: 298,
         gap: 42,
         icon: 30,
-        labelSize: 17,
+        labelSize: 18,
         valueX: 700
     },
     pillBesideBar: false,
     emoji: {
         x: 0,
-        y: 430,
+        y: 424,
         size: 44,
         gap: 10,
         columns: 8,
@@ -225,67 +280,68 @@ const LEVEL_METRICS = {
     footer: {
         x: 36,
         y: 486,
-        size: 13
+        size: 15
     },
     margin: 36
 };
 const PROFILE_METRICS = {
     width: 600,
     height: 600,
-    lvl: {
+    level: {
         x: 26,
-        y: 62,
+        y: 66,
         size: 34
     },
     rank: {
         x: 574,
-        y: 60,
+        y: 64,
         size: 30
     },
     avatar: {
         x: 26,
-        y: 116,
+        y: 118,
         size: 104,
         radius: 22
     },
-    badge: {
-        x: 148,
-        y: 120,
-        size: 34
+    server: {
+        x: 26,
+        y: 468,
+        size: 64
     },
     name: {
-        x: 192,
-        y: 166,
-        size: 26
+        x: 148,
+        y: 172,
+        size: 28
     },
     handle: {
-        y: 194,
-        size: 15
+        y: 200,
+        size: 16
     },
     bar: {
         x: 26,
-        y: 244,
+        y: 248,
         w: 288,
         h: 34
     },
     label: {
-        y: 306,
-        size: 16
+        y: 310,
+        size: 18
     },
     caption: {
-        size: 14
+        size: 15,
+        right: 574
     },
     row: {
-        startY: 348,
+        startY: 352,
         gap: 40,
         icon: 28,
-        labelSize: 16,
+        labelSize: 17,
         valueX: 300
     },
     pillBesideBar: true,
     emoji: {
-        x: 400,
-        y: 340,
+        x: 396,
+        y: 336,
         size: 42,
         gap: 14,
         columns: 3,
@@ -293,51 +349,38 @@ const PROFILE_METRICS = {
     },
     footer: {
         x: 26,
-        y: 580,
-        size: 13
+        y: 584,
+        size: 14
     },
     margin: 26
 };
-export async function renderRankCard(input) {
-    const canvasModule = await loadCanvas();
-    if (!canvasModule) throw new Error('canvas-unavailable');
-    const { createCanvas, loadImage } = canvasModule;
-    ensureFonts(canvasModule.GlobalFonts);
-    const m = input.variant === 'profile' ? PROFILE_METRICS : LEVEL_METRICS;
+function paintCard(ctx, input, art, m) {
     const displayName = plain(input.displayName) || input.displayName;
     const handle = plain(input.handle);
     const pill = plain(input.pill);
     const barLabel = plain(input.barLabel);
     const caption = plain(input.caption);
     const footer = input.footer ? plain(input.footer) : undefined;
+    const serverName = input.serverName ? plain(input.serverName) : undefined;
     const roles = (input.roles ?? []).map(plain).filter((role)=>role.length > 0);
     const rows = input.rows.map((row)=>({
             ...row,
             label: plain(row.label),
             value: plain(row.value)
         }));
-    const canvas = createCanvas(m.width, m.height);
-    const ctx = canvas.getContext('2d');
-    const art = input.background ? await loadImage(input.background).catch(()=>null) : null;
-    const avatar = input.avatar ? await loadImage(input.avatar).catch(()=>null) : null;
-    const guildBadge = input.badge ? await loadImage(input.badge).catch(()=>null) : null;
-    // A right-aligned row takes one line; the square card stacks its badges in a grid.
-    const badgeCap = m.emoji.align === 'right' ? m.emoji.columns : m.emoji.columns * 3;
-    const badges = await Promise.all((input.badges ?? []).slice(0, badgeCap).map((buffer)=>loadImage(buffer).catch(()=>null)));
     roundedRect(ctx, 0, 0, m.width, m.height, CARD_R);
     ctx.save();
     ctx.clip();
-    if (art) {
-        drawCover(ctx, art, 0, 0, m.width, m.height);
+    if (art.art) {
+        drawCover(ctx, art.art, 0, 0, m.width, m.height);
     } else {
         drawLowPoly(ctx, m.width, m.height, input.accent, input.variant === 'profile' ? 23 : 11);
     }
-    // Soft scrim: dark behind the numbers on the left, art still readable on the right.
     const scrim = ctx.createLinearGradient(0, 0, m.width * 0.85, 0);
-    scrim.addColorStop(0, 'rgba(7, 6, 14, 0.88)');
-    scrim.addColorStop(0.55, 'rgba(7, 6, 14, 0.64)');
-    scrim.addColorStop(0.85, 'rgba(7, 6, 14, 0.26)');
-    scrim.addColorStop(1, 'rgba(7, 6, 14, 0.1)');
+    scrim.addColorStop(0, 'rgba(7, 6, 14, 0.86)');
+    scrim.addColorStop(0.55, 'rgba(7, 6, 14, 0.6)');
+    scrim.addColorStop(0.85, 'rgba(7, 6, 14, 0.22)');
+    scrim.addColorStop(1, 'rgba(7, 6, 14, 0.08)');
     ctx.fillStyle = scrim;
     ctx.fillRect(0, 0, m.width, m.height);
     const top = ctx.createLinearGradient(0, 0, 0, m.height);
@@ -348,78 +391,65 @@ export async function renderRankCard(input) {
     ctx.restore();
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.font = `800 ${m.lvl.size}px "${FONT_FAMILY}"`;
+    ctx.font = `600 ${m.level.size}px ${FONT_FAMILY}`;
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(`lvl ${input.level}`, m.lvl.x, m.lvl.y);
+    ctx.fillText(`Level ${input.level}`, m.level.x, m.level.y);
     ctx.textAlign = 'right';
-    ctx.font = `800 ${m.rank.size}px "${FONT_FAMILY}"`;
+    ctx.font = `600 ${m.rank.size}px ${FONT_FAMILY}`;
     ctx.fillText(`#${input.rank}`, m.rank.x, m.rank.y);
-    // Avatar: rounded square with the white frame from the reference.
     const { x: avatarX, y: avatarY, size: avatarSize, radius: avatarRadius } = m.avatar;
     const border = 6;
     fillRounded(ctx, avatarX - border, avatarY - border, avatarSize + border * 2, avatarSize + border * 2, avatarRadius + border, 'rgba(255, 255, 255, 0.95)');
-    if (avatar) {
+    if (art.avatar) {
         ctx.save();
         roundedRect(ctx, avatarX, avatarY, avatarSize, avatarSize, avatarRadius);
         ctx.clip();
-        drawCover(ctx, avatar, avatarX, avatarY, avatarSize, avatarSize);
+        drawCover(ctx, art.avatar, avatarX, avatarY, avatarSize, avatarSize);
         ctx.restore();
     } else {
         fillRounded(ctx, avatarX, avatarY, avatarSize, avatarSize, avatarRadius, hexToRgba('#ffffff', 0.2));
-        ctx.font = `800 ${Math.round(avatarSize * 0.42)}px "${FONT_FAMILY}"`;
+        ctx.font = `600 ${Math.round(avatarSize * 0.42)}px ${FONT_FAMILY}`;
         ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(displayName.slice(0, 1).toUpperCase(), avatarX + avatarSize / 2, avatarY + avatarSize / 2 + 4);
     }
     if (!m.pillBesideBar) {
-        drawPill(ctx, avatarX, avatarY + avatarSize + 16, pill, Math.round(avatarSize * 0.3));
+        drawPill(ctx, avatarX, avatarY + avatarSize + 18, pill, Math.round(avatarSize * 0.32));
     }
-    if (guildBadge) {
-        ctx.save();
-        roundedRect(ctx, m.badge.x, m.badge.y, m.badge.size, m.badge.size, 12);
-        ctx.clip();
-        drawCover(ctx, guildBadge, m.badge.x, m.badge.y, m.badge.size, m.badge.size);
-        ctx.restore();
-    }
-    const nameX = m.name.x + (guildBadge ? m.badge.size + 14 : 0);
     const nameRight = m.width - m.margin;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.font = `700 ${m.name.size}px "${FONT_FAMILY}"`;
+    ctx.font = `400 ${m.name.size}px ${FONT_FAMILY}`;
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(truncate(ctx, displayName, nameRight - nameX - 10), nameX, m.name.y);
-    ctx.font = `500 ${m.handle.size}px "${FONT_FAMILY}"`;
+    ctx.fillText(truncate(ctx, displayName, nameRight - m.name.x - 10), m.name.x, m.name.y);
+    ctx.font = `400 ${m.handle.size}px ${FONT_FAMILY}`;
     ctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
-    ctx.fillText(truncate(ctx, `@${handle}`, nameRight - nameX - 10), nameX, m.handle.y);
+    ctx.fillText(truncate(ctx, `@${handle}`, nameRight - m.name.x - 10), m.name.x, m.handle.y);
     const { x: barX, y: barY, w: barW, h: barH } = m.bar;
-    fillRounded(ctx, barX, barY, barW, barH, barH / 2, 'rgba(255, 255, 255, 0.55)');
-    const ratio = input.needed > 0 ? Math.min(1, Math.max(0, input.intoLevel / input.needed)) : 0;
-    if (ratio > 0) {
-        fillRounded(ctx, barX, barY, Math.max(barH, barW * ratio), barH, barH / 2, '#ffffff');
-    }
-    const chipW = Math.round(barH * 1.45);
-    fillRounded(ctx, barX + 6, barY + 6, chipW, barH - 12, (barH - 12) / 2, hexToRgba(INK, 0.16));
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.font = `700 ${Math.round(barH * 0.42)}px "${FONT_FAMILY}"`;
-    ctx.fillStyle = INK;
-    ctx.fillText('xp', barX + 6 + Math.round(chipW * 0.34), barY + barH / 2 + 1);
+    const ratio = input.needed > 0 ? input.intoLevel / input.needed : 0;
+    drawBar(ctx, barX, barY, barW, barH, ratio, input.barPhase ?? 0);
     ctx.textAlign = 'right';
-    ctx.font = `700 ${Math.round(barH * 0.52)}px "${FONT_FAMILY}"`;
+    ctx.textBaseline = 'middle';
+    ctx.font = `400 ${Math.round(barH * 0.48)}px ${FONT_FAMILY}`;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+    ctx.shadowBlur = 4;
+    ctx.fillStyle = '#ffffff';
     ctx.fillText(`${input.intoLevel.toLocaleString('vi-VN')} / ${input.needed.toLocaleString('vi-VN')}`, barX + barW - Math.round(barH * 0.55), barY + barH / 2 + 1);
+    ctx.restore();
     if (m.pillBesideBar) {
         drawPill(ctx, barX + barW + 22, barY, pill, barH);
     }
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.font = `600 ${m.label.size}px "${FONT_FAMILY}"`;
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-    ctx.fillText(truncate(ctx, barLabel, m.width * 0.32), barX, m.label.y);
+    ctx.font = `400 ${m.label.size}px ${FONT_FAMILY}`;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.fillText(truncate(ctx, barLabel, m.width * 0.34), barX, m.label.y);
     ctx.textAlign = 'right';
-    ctx.font = `500 ${m.caption.size}px "${FONT_FAMILY}"`;
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-    ctx.fillText(truncate(ctx, caption, m.width * 0.44), m.width - m.margin, m.label.y);
+    ctx.font = `400 ${m.caption.size}px ${FONT_FAMILY}`;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
+    ctx.fillText(truncate(ctx, caption, m.caption.right - barX - 220), m.caption.right, m.label.y);
     ctx.textBaseline = 'middle';
     rows.slice(0, 4).forEach((row, index)=>{
         const y = m.row.startY + index * m.row.gap;
@@ -427,24 +457,47 @@ export async function renderRankCard(input) {
         fillRounded(ctx, barX, y - iconR, m.row.icon, m.row.icon, iconR, 'rgba(255, 255, 255, 0.15)');
         drawIcon(ctx, row.icon, barX + iconR, y, '#ffffff');
         ctx.textAlign = 'left';
-        ctx.font = `600 ${m.row.labelSize}px "${FONT_FAMILY}"`;
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.76)';
+        ctx.font = `400 ${m.row.labelSize}px ${FONT_FAMILY}`;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
         ctx.fillText(truncate(ctx, row.label, m.row.valueX - barX - m.row.icon - 30), barX + m.row.icon + 16, y + 1);
         ctx.textAlign = 'right';
-        ctx.font = `700 ${m.row.labelSize}px "${FONT_FAMILY}"`;
+        ctx.font = `400 ${m.row.labelSize}px ${FONT_FAMILY}`;
         ctx.fillStyle = '#ffffff';
         ctx.fillText(truncate(ctx, row.value, 240), m.row.valueX, y + 1);
     });
+    // Server identity sits in the free area instead of a badge squeezed before the name.
+    if (art.serverIcon) {
+        fillRounded(ctx, m.server.x - 4, m.server.y - 4, m.server.size + 8, m.server.size + 8, 22, 'rgba(255, 255, 255, 0.9)');
+        ctx.save();
+        roundedRect(ctx, m.server.x, m.server.y, m.server.size, m.server.size, 18);
+        ctx.clip();
+        drawCover(ctx, art.serverIcon, m.server.x, m.server.y, m.server.size, m.server.size);
+        ctx.restore();
+        if (serverName) {
+            const beside = input.variant === 'profile';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = beside ? 'middle' : 'alphabetic';
+            ctx.font = `400 ${beside ? 19 : 15}px ${FONT_FAMILY}`;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+            ctx.fillText(truncate(ctx, serverName, beside ? m.width * 0.42 : m.server.size * 2.2), beside ? m.server.x + m.server.size + 14 : m.server.x, beside ? m.server.y + m.server.size / 2 : m.server.y + m.server.size + 26);
+        }
+    } else if (serverName) {
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.font = `400 19px ${FONT_FAMILY}`;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+        ctx.fillText(truncate(ctx, serverName, m.width * 0.4), m.server.x, m.server.y + m.server.size / 2);
+    }
     if (roles.length > 0 && input.variant !== 'profile') {
         const rolesX = m.width - m.margin - 320;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'alphabetic';
-        ctx.font = `600 15px "${FONT_FAMILY}"`;
+        ctx.font = `400 15px ${FONT_FAMILY}`;
         ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
         ctx.fillText(input.rolesLabel ?? 'roles', rolesX, m.row.startY + 2);
         roles.slice(0, 3).forEach((role, index)=>{
             const y = m.row.startY + 14 + index * 38;
-            ctx.font = `600 15px "${FONT_FAMILY}"`;
+            ctx.font = `400 15px ${FONT_FAMILY}`;
             const label = truncate(ctx, role, 280);
             const w = ctx.measureText(label).width + 28;
             fillRounded(ctx, rolesX, y, w, 30, 15, 'rgba(255, 255, 255, 0.17)');
@@ -454,7 +507,7 @@ export async function renderRankCard(input) {
             ctx.fillText(label, rolesX + 14, y + 16);
         });
     }
-    const drawn = badges.filter((image)=>image !== null);
+    const drawn = art.badges.filter((image)=>image !== null);
     if (drawn.length > 0) {
         const { size, gap, columns, align } = m.emoji;
         const perRow = Math.min(columns, drawn.length);
@@ -468,11 +521,59 @@ export async function renderRankCard(input) {
     if (footer) {
         ctx.textAlign = 'left';
         ctx.textBaseline = 'alphabetic';
-        ctx.font = `500 ${m.footer.size}px "${FONT_FAMILY}"`;
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.font = `400 ${m.footer.size}px ${FONT_FAMILY}`;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
         ctx.fillText(truncate(ctx, footer, m.width * 0.6), m.footer.x, m.footer.y);
     }
+}
+async function loadCardArt(canvasModule, input, m) {
+    const load = async (buffer)=>buffer ? await canvasModule.loadImage(buffer).catch(()=>null) : null;
+    const badgeCap = m.emoji.align === 'right' ? m.emoji.columns : m.emoji.columns * 3;
+    return {
+        art: await load(input.background),
+        avatar: await load(input.avatar),
+        serverIcon: await load(input.serverIcon),
+        badges: await Promise.all((input.badges ?? []).slice(0, badgeCap).map((buffer)=>load(buffer)))
+    };
+}
+export async function renderRankCard(input) {
+    const canvasModule = await loadCanvas();
+    if (!canvasModule) throw new Error('canvas-unavailable');
+    ensureFonts(canvasModule);
+    const m = input.variant === 'profile' ? PROFILE_METRICS : LEVEL_METRICS;
+    const art = await loadCardArt(canvasModule, input, m);
+    const canvas = canvasModule.createCanvas(m.width, m.height);
+    paintCard(canvas.getContext('2d'), input, art, m);
     return canvas.encode('png');
+}
+/** Animated rainbow bar: the same card rendered with a shifting hue, encoded as a GIF. */ export async function renderRankAnimation(input) {
+    const canvasModule = await loadCanvas();
+    if (!canvasModule) throw new Error('canvas-unavailable');
+    ensureFonts(canvasModule);
+    const m = input.variant === 'profile' ? PROFILE_METRICS : LEVEL_METRICS;
+    const art = await loadCardArt(canvasModule, input, m);
+    const canvas = canvasModule.createCanvas(m.width, m.height);
+    const ctx = canvas.getContext('2d');
+    const { GIFEncoder, quantize, applyPalette } = gifApi();
+    const encoder = GIFEncoder();
+    for(let frame = 0; frame < ANIMATION_FRAMES; frame += 1){
+        const phase = frame * 360 / ANIMATION_FRAMES;
+        ctx.clearRect(0, 0, m.width, m.height);
+        paintCard(ctx, {
+            ...input,
+            barPhase: phase
+        }, art, m);
+        const { data } = ctx.getImageData(0, 0, m.width, m.height);
+        const palette = quantize(data, 128, {
+            format: 'rgb444'
+        });
+        encoder.writeFrame(applyPalette(data, palette, 'rgb444'), m.width, m.height, {
+            palette,
+            delay: ANIMATION_DELAY_MS
+        });
+    }
+    encoder.finish();
+    return Buffer.from(encoder.bytes());
 }
 /** Crop art to the card ratio so `/background` images never stretch. */ export async function normalizeBackground(buffer, width = 1600, height) {
     const canvasModule = await loadCanvas();
@@ -481,11 +582,70 @@ export async function renderRankCard(input) {
     const image = await loadImage(buffer);
     const targetHeight = height ?? Math.round(width * 9 / 16);
     const canvas = createCanvas(width, targetHeight);
-    const ctx = canvas.getContext('2d');
-    drawCover(ctx, image, 0, 0, width, targetHeight);
+    drawCover(canvas.getContext('2d'), image, 0, 0, width, targetHeight);
     return canvas.encode('png');
 }
-/** Avatar or background bytes; `null` when the CDN is unreachable or slow. */ export async function fetchAvatarBuffer(url) {
+/** Level-up banner: old level forward to the new level, avatar on the right. */ export async function renderLevelUpBanner(input) {
+    const canvasModule = await loadCanvas();
+    if (!canvasModule) throw new Error('canvas-unavailable');
+    ensureFonts(canvasModule);
+    const width = 900;
+    const height = 190;
+    const canvas = canvasModule.createCanvas(width, height);
+    const ctx = canvas.getContext('2d');
+    roundedRect(ctx, 0, 0, width, height, 24);
+    ctx.save();
+    ctx.clip();
+    drawLowPoly(ctx, width, height, input.accent ?? '#2f6df6', 31);
+    const scrim = ctx.createLinearGradient(0, 0, width, 0);
+    scrim.addColorStop(0, 'rgba(7, 6, 14, 0.62)');
+    scrim.addColorStop(1, 'rgba(7, 6, 14, 0.22)');
+    ctx.fillStyle = scrim;
+    ctx.fillRect(0, 0, width, height);
+    ctx.restore();
+    const centerY = height / 2;
+    const hexagon = (cx, level, radius, color)=>{
+        polygonPath(ctx, cx, centerY, radius, 6);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 5;
+        ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `600 ${Math.round(radius * 0.72)}px ${FONT_FAMILY}`;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(String(level), cx, centerY + 3);
+    };
+    hexagon(72, input.from, 52, '#f0b429');
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(148, centerY);
+    ctx.lineTo(196, centerY);
+    ctx.moveTo(180, centerY - 14);
+    ctx.lineTo(196, centerY);
+    ctx.lineTo(180, centerY + 14);
+    ctx.stroke();
+    hexagon(258, input.to, 58, '#ffd53d');
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = `600 46px ${FONT_FAMILY}`;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(input.label ?? 'Level up!', 348, centerY - 4);
+    const avatar = input.avatar ? await canvasModule.loadImage(input.avatar).catch(()=>null) : null;
+    const size = 116;
+    const avatarX = width - size - 34;
+    const avatarY = centerY - size / 2;
+    fillRounded(ctx, avatarX - 5, avatarY - 5, size + 10, size + 10, 26, 'rgba(255, 255, 255, 0.92)');
+    if (avatar) {
+        ctx.save();
+        roundedRect(ctx, avatarX, avatarY, size, size, 22);
+        ctx.clip();
+        drawCover(ctx, avatar, avatarX, avatarY, size, size);
+        ctx.restore();
+    }
+    return canvas.encode('png');
+}
+/** Avatar or banner bytes; `null` when the CDN is unreachable or slow. */ export async function fetchAvatarBuffer(url) {
     if (!url) return null;
     try {
         const res = await fetch(url, {
@@ -498,13 +658,17 @@ export async function renderRankCard(input) {
     }
 }
 /**
- * Render the card as a PNG attachment. Returns `null` when the native canvas module
- * cannot load on this host, so callers can fall back to the text card.
- */ export async function renderRankAttachment(input) {
+ * Render the card as an attachment. Returns `null` when the native canvas module cannot
+ * load on this host, so callers can fall back to the text card.
+ */ export async function renderRankAttachment(input, options = {}) {
     try {
-        const png = await renderRankCard(input);
-        return new AttachmentBuilder(png, {
-            name: 'profile.png'
+        if (options.animated) {
+            return new AttachmentBuilder(await renderRankAnimation(input), {
+                name: 'card.gif'
+            });
+        }
+        return new AttachmentBuilder(await renderRankCard(input), {
+            name: 'card.png'
         });
     } catch (err) {
         logger.warn({

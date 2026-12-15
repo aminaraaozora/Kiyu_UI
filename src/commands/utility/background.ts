@@ -20,18 +20,30 @@ const TARGET: Record<CardSlot, { width: number; height: number }> = {
 };
 const TOLERANCE = 0.12;
 
+/** The CDN answers `application/octet-stream` for some files, so sniff the header too. */
+function looksLikeImage(buffer: Buffer): boolean {
+  const png = buffer.subarray(1, 4).toString() === 'PNG';
+  const jpeg = buffer[0] === 0xff && buffer[1] === 0xd8;
+  const gif = buffer.subarray(0, 3).toString() === 'GIF';
+  const webp = buffer.subarray(0, 4).toString() === 'RIFF' && buffer.subarray(8, 12).toString() === 'WEBP';
+  return png || jpeg || gif || webp;
+}
+
 async function download(url: string): Promise<Buffer> {
   const parsed = new URL(url);
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Error('bad-protocol');
 
-  const res = await fetch(parsed, { signal: AbortSignal.timeout(8000) });
+  const res = await fetch(parsed, {
+    signal: AbortSignal.timeout(8000),
+    headers: { 'user-agent': 'KiyuUI/1.0 (+discord bot)' },
+  });
   if (!res.ok) throw new Error(`http-${res.status}`);
-
-  const type = res.headers.get('content-type') ?? '';
-  if (!type.startsWith('image/')) throw new Error('not-an-image');
 
   const buffer = Buffer.from(await res.arrayBuffer());
   if (buffer.byteLength > MAX_BYTES) throw new Error('too-large');
+
+  const type = res.headers.get('content-type') ?? '';
+  if (!type.startsWith('image/') && !looksLikeImage(buffer)) throw new Error('not-an-image');
   return buffer;
 }
 
@@ -106,7 +118,7 @@ export default {
     }
 
     try {
-      if (file && file.contentType && !file.contentType.startsWith('image/')) throw new Error('not-an-image');
+      if (file?.contentType && !file.contentType.startsWith('image/')) throw new Error('not-an-image');
       const source = file?.url ?? url!;
       const raw = await download(source);
       const size = imageSize(raw);

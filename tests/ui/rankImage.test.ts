@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { renderRankCard } from '../../src/ui/rankImage.js';
+import { renderLevelUpBanner, renderRankAnimation, renderRankCard } from '../../src/ui/rankImage.js';
 
 function size(png: Buffer): { width: number; height: number } {
   return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
@@ -60,6 +60,34 @@ describe('canvas availability', () => {
     expect(await mod.renderRankAttachment(base)).toBeNull();
     vi.doUnmock('@napi-rs/canvas');
     vi.resetModules();
+  });
+});
+
+describe('rainbow bar animation', () => {
+  it('encodes the card as an animated GIF', async () => {
+    const gif = await renderRankAnimation({ ...base, variant: 'profile' });
+
+    expect(gif.subarray(0, 6).toString()).toBe('GIF89a');
+    expect(gif.length).toBeGreaterThan(10_000);
+  });
+
+  it('produces more than one frame so the colour actually moves', async () => {
+    const gif = await renderRankAnimation({ ...base, variant: 'profile' });
+    let frames = 0;
+    for (let i = 0; i < gif.length - 2; i += 1) {
+      if (gif[i] === 0x21 && gif[i + 1] === 0xf9) frames += 1;
+    }
+
+    expect(frames).toBeGreaterThan(8);
+  });
+});
+
+describe('level up banner', () => {
+  it('draws a single wide banner with both levels', async () => {
+    const png = await renderLevelUpBanner({ from: 201, to: 202 });
+
+    expect(png.subarray(1, 4).toString()).toBe('PNG');
+    expect(size(png)).toEqual({ width: 900, height: 190 });
   });
 });
 

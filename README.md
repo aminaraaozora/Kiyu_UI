@@ -292,18 +292,25 @@ k help
 
 #### Canvas cards for `/level` and `/profile`
 
-Each command answers with a single PNG and nothing else: no embed, no text card, no cards stacked
-behind it. The two cards are different shapes on purpose, matching the reference bot: `/level` is a
-wide 1024x512 card, `/profile` is a square 600x600 card.
+Each command answers with a single image and nothing else: no embed, no text card, no cards stacked
+behind it. The two cards are different shapes on purpose: `/level` is a wide 1024x512 card,
+`/profile` is a square 600x600 card.
 
-Both share the same arrangement: `lvl N` top-left, `#rank` top-right, a rounded-square avatar with a
-white frame, the guild icon + display name + `@handle`, an XP bar with the `xp` chip and the numbers
-inside it, a label and next-role hint under the bar, icon rows with values in a right column, and a
-row of custom emoji. `/level` puts the pill under the avatar; `/profile` puts it beside the bar and
-stacks its emoji 3x3.
+Both share the same arrangement: `Level N` top-left, `#rank` top-right, a rounded-square avatar with a
+white frame, the display name and `@handle`, a rainbow XP bar with the `xp` chip and the numbers inside
+it, a label and next-role hint under the bar, icon rows with values in a right column, and a row of
+custom emoji. `/level` puts the pill under the avatar and shows the **server** name; `/profile` puts
+the pill beside the bar, shows the **account** name and stacks its emoji 3x3. The server icon sits in a
+free corner of the card with its name, rather than as a small badge squeezed in front of the name.
+
+`/level` and `/profile` accept `animated:true`, which returns the same card as a looping GIF with the
+rainbow bar's hue travelling across it (`renderRankAnimation`). Without it you get a still PNG.
 
 Without member art the card draws a faceted low-poly wash (`src/ui/lowPoly.ts`) in the command accent,
 so it still looks like the reference instead of a flat gradient.
+
+The cards use **Silkscreen** (OFL, vendored in `assets/fonts/`) for the Minecraft look, with Be Vietnam
+Pro behind it in the font stack so Vietnamese diacritics still render.
 
 Art comes from `/background file:<attachment>` (or `url:`), which crops the image to the target card
 ratio and stores it per user **per card** in Mongo (`CardBackground`): `level` and `profile` keep
@@ -313,14 +320,20 @@ since the crop will cut part of the image.
 
 Emoji on the card are **images**, not glyphs: `src/ui/emojiImages.ts` pulls each application emoji as
 a PNG from the Discord CDN and caches it, so the badge row renders on hosts whose Skia build has no
-emoji font. Be Vietnam Pro (OFL) is vendored in `assets/fonts/` for Vietnamese names.
+emoji font.
 
 Text is passed through `plain()` (`src/ui/plainText.ts`) first: role names such as
 `<:crown:123> | Owner` and unicode emoji would otherwise be drawn literally on the canvas.
 
+Level-ups announce with a banner image (`renderLevelUpBanner`): the old level, an arrow, the new level
+in hexagons, `Level up!` and the member avatar, next to the mention text.
+
 The module is imported lazily, so a host without it still boots: `renderRankAttachment()` logs a
 warning and the command falls back to the Components V2 text card. `index.js` installs the missing
 module on boot (`npm install @napi-rs/canvas --no-save`) and never blocks the start if that fails.
+
+Commands are re-registered on boot whenever the local definition differs from Discord's copy —
+including a new option on an existing command — see `planSync` in `src/core/commandSync.ts`.
 
 #### `/info` and the changelog
 
