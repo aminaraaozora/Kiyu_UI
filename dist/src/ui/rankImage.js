@@ -4,7 +4,9 @@ import { AttachmentBuilder } from 'discord.js';
 import * as gifencNamespace from 'gifenc';
 import { logger } from '../core/logger.js';
 import { drawLowPoly } from './lowPoly.js';
-import { plain } from './plainText.js';
+import { plain, verbatim } from './plainText.js';
+import { drawRich, measureRich, richEmojiIds, splitRich, truncateRich, wrapRich } from './richText.js';
+import { emojiImageById } from './emojiImages.js';
 /**
  * The ESM build exports named functions while the CJS build hides them behind a default
  * object, so pick whichever shape this loader handed us.
@@ -93,27 +95,6 @@ function truncate(ctx, text, maxWidth) {
     let out = text;
     while(out.length > 1 && ctx.measureText(`${out}…`).width > maxWidth)out = out.slice(0, -1);
     return `${out}…`;
-}
-/** Greedy word wrap, capped to `maxLines` with an ellipsis on the last one. */ function wrapText(ctx, text, maxWidth, maxLines) {
-    const words = text.split(/\s+/).filter(Boolean);
-    const lines = [];
-    let current = '';
-    for (const word of words){
-        const candidate = current ? `${current} ${word}` : word;
-        if (ctx.measureText(candidate).width <= maxWidth || !current) {
-            current = candidate;
-            continue;
-        }
-        lines.push(current);
-        current = word;
-        if (lines.length === maxLines) break;
-    }
-    if (lines.length < maxLines && current) lines.push(current);
-    if (lines.length === maxLines) {
-        const consumed = lines.join(' ').split(/\s+/).length;
-        if (consumed < words.length) lines[maxLines - 1] = `${truncate(ctx, `${lines[maxLines - 1]} …`, maxWidth)}`;
-    }
-    return lines;
 }
 /** Vector glyphs, used for the stat rows because emoji fonts are not guaranteed. */ function drawIcon(ctx, icon, cx, cy, color) {
     ctx.save();
@@ -259,9 +240,9 @@ const LEVEL_METRICS = {
         radius: 26
     },
     server: {
-        x: 866,
-        y: 250,
-        size: 118
+        x: 860,
+        y: 46,
+        size: 64
     },
     name: {
         x: 198,
@@ -307,7 +288,14 @@ const LEVEL_METRICS = {
         y: 486,
         size: 15
     },
-    margin: 36
+    margin: 36,
+    roles: {
+        x: 740,
+        startY: 336,
+        gap: 38,
+        max: 2,
+        maxWidth: 220
+    }
 };
 const PROFILE_METRICS = {
     width: 600,
@@ -377,7 +365,14 @@ const PROFILE_METRICS = {
         y: 584,
         size: 14
     },
-    margin: 26
+    margin: 26,
+    roles: {
+        x: 300,
+        startY: 380,
+        gap: 34,
+        max: 0,
+        maxWidth: 0
+    }
 };
 function paintCard(ctx, input, art, m) {
     const displayName = plain(input.displayName) || input.displayName;
@@ -387,7 +382,8 @@ function paintCard(ctx, input, art, m) {
     const caption = plain(input.caption);
     const footer = input.footer ? plain(input.footer) : undefined;
     const serverName = input.serverName ? plain(input.serverName) : undefined;
-    const roles = (input.roles ?? []).map(plain).filter((role)=>role.length > 0);
+    const rich = art.richEmoji;
+    const roles = (input.roles ?? []).map((role)=>splitRich(verbatim(role))).filter((runs)=>runs.length > 0);
     const rows = input.rows.map((row)=>({
             ...row,
             label: plain(row.label),
@@ -490,7 +486,7 @@ function paintCard(ctx, input, art, m) {
         ctx.fillStyle = '#ffffff';
         ctx.fillText(truncate(ctx, row.value, 240), m.row.valueX, y + 1);
     });
-    const bio = input.bio ? plain(input.bio).trim() : '';
+    const bio = input.bio ? verbatim(input.bio) : '';
     if (bio && input.variant === 'profile') {
         ctx.textAlign = 'left';
         ctx.textBaseline = 'alphabetic';
@@ -499,8 +495,8 @@ function paintCard(ctx, input, art, m) {
         ctx.fillText(plain(input.bioLabel ?? 'About'), barX, 456);
         ctx.font = `400 15px ${FONT_FAMILY}`;
         ctx.fillStyle = 'rgba(255, 255, 255, 0.68)';
-        wrapText(ctx, bio, 330, 2).forEach((line, index)=>{
-            ctx.fillText(line, barX, 482 + index * 22);
+        wrapRich(ctx, splitRich(bio), rich, 330, 2).forEach((line, index)=>{
+            drawRich(ctx, line, rich, barX, 482 + index * 22, 15);
         });
     }
     // Server identity sits in the free area instead of a badge squeezed before the name.
@@ -527,33 +523,46 @@ function paintCard(ctx, input, art, m) {
         ctx.fillText(truncate(ctx, serverName, m.width * 0.4), m.server.x, m.server.y + m.server.size / 2);
     }
     if (roles.length > 0 && input.variant !== 'profile') {
-        const rolesX = m.width - m.margin - 320;
+        const rolesX = m.roles.x;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'alphabetic';
         ctx.font = `400 15px ${FONT_FAMILY}`;
         ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
-        ctx.fillText(input.rolesLabel ?? 'roles', rolesX, m.row.startY + 2);
-        roles.slice(0, 3).forEach((role, index)=>{
-            const y = m.row.startY + 14 + index * 38;
+        ctx.fillText(input.rolesLabel ?? 'roles', rolesX, m.roles.startY - 18);
+        roles.slice(0, m.roles.max).forEach((role, index)=>{
+            const y = m.roles.startY + index * m.roles.gap;
             ctx.font = `400 15px ${FONT_FAMILY}`;
-            const label = truncate(ctx, role, 280);
-            const w = ctx.measureText(label).width + 28;
+            const runs = truncateRich(ctx, role, rich, m.roles.maxWidth);
+            // Skia measures fallback glyphs narrower than it paints them, hence the slack.
+            const w = Math.min(measureRich(ctx, runs, rich, 15) + 8, m.roles.maxWidth) + 28;
             fillRounded(ctx, rolesX, y, w, 30, 15, 'rgba(255, 255, 255, 0.17)');
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
             ctx.fillStyle = '#ffffff';
-            ctx.fillText(label, rolesX + 14, y + 16);
+            drawRich(ctx, runs, rich, rolesX + 14, y + 16, 15);
         });
     }
-    const drawn = art.badges.filter((image)=>image !== null);
+    const drawn = art.badges.filter((badge)=>badge !== null);
     if (drawn.length > 0) {
         const { size, gap, columns, align } = m.emoji;
         const perRow = Math.min(columns, drawn.length);
-        drawn.forEach((image, index)=>{
+        drawn.forEach((badge, index)=>{
             const col = index % perRow;
             const row = Math.floor(index / perRow);
             const offset = align === 'right' ? m.width - m.margin - (perRow * (size + gap) - gap) : m.emoji.x;
-            ctx.drawImage(image, offset + col * (size + gap), m.emoji.y + row * (size + gap), size, size);
+            const x = offset + col * (size + gap);
+            const y = m.emoji.y + row * (size + gap);
+            if ('glyph' in badge) {
+                ctx.save();
+                ctx.font = `${Math.round(size * 0.82)}px ${FONT_FAMILY}`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(badge.glyph, x + size / 2, y + size / 2 + 2);
+                ctx.restore();
+                return;
+            }
+            ctx.drawImage(badge, x, y, size, size);
         });
     }
     if (footer) {
@@ -567,11 +576,23 @@ function paintCard(ctx, input, art, m) {
 async function loadCardArt(canvasModule, input, m) {
     const load = async (buffer)=>buffer ? await canvasModule.loadImage(buffer).catch(()=>null) : null;
     const badgeCap = m.emoji.align === 'right' ? m.emoji.columns : m.emoji.columns * 3;
+    const richText = [
+        ...input.roles ?? [],
+        input.bio ?? ''
+    ].map((text)=>splitRich(verbatim(text)));
+    const richIds = richEmojiIds(richText.flat());
+    const richEmoji = new Map();
+    await Promise.all(richIds.map(async (id)=>{
+        const buffer = await emojiImageById(id);
+        const image = buffer ? await load(buffer) : null;
+        if (image) richEmoji.set(id, image);
+    }));
     return {
         art: await load(input.background),
         avatar: await load(input.avatar),
         serverIcon: await load(input.serverIcon),
-        badges: await Promise.all((input.badges ?? []).slice(0, badgeCap).map((buffer)=>load(buffer)))
+        richEmoji,
+        badges: await Promise.all((input.badges ?? []).slice(0, badgeCap).map((badge)=>typeof badge === 'object' && 'glyph' in badge ? badge : load(badge)))
     };
 }
 export async function renderRankCard(input) {
@@ -683,17 +704,38 @@ export async function renderRankCard(input) {
     }
     return canvas.encode('png');
 }
-/** Avatar or banner bytes; `null` when the CDN is unreachable or slow. */ export async function fetchAvatarBuffer(url) {
+/** Avatar or banner bytes; `null` when the CDN is unreachable or slow. */ const avatarCache = new Map();
+const AVATAR_TTL_MS = 10 * 60_000;
+const inflight = new Map();
+/**
+ * Avatars and guild icons repeat across every card a member opens, so the bytes are kept for
+ * ten minutes and concurrent callers share one request. Both matter for prefix latency.
+ */ export async function fetchAvatarBuffer(url) {
     if (!url) return null;
-    try {
-        const res = await fetch(url, {
-            signal: AbortSignal.timeout(5000)
-        });
-        if (!res.ok) return null;
-        return Buffer.from(await res.arrayBuffer());
-    } catch  {
-        return null;
-    }
+    const hit = avatarCache.get(url);
+    if (hit && Date.now() - hit.at < AVATAR_TTL_MS) return hit.buffer;
+    const pending = inflight.get(url);
+    if (pending) return pending;
+    const request = (async ()=>{
+        try {
+            const res = await fetch(url, {
+                signal: AbortSignal.timeout(5000)
+            });
+            if (!res.ok) return null;
+            const buffer = Buffer.from(await res.arrayBuffer());
+            avatarCache.set(url, {
+                buffer,
+                at: Date.now()
+            });
+            return buffer;
+        } catch  {
+            return null;
+        } finally{
+            inflight.delete(url);
+        }
+    })();
+    inflight.set(url, request);
+    return request;
 }
 /**
  * Render the card as an attachment. Returns `null` when the native canvas module cannot
@@ -714,4 +756,17 @@ export async function renderRankCard(input) {
         }, 'rank image render failed, falling back to the text card');
         return null;
     }
+}
+/**
+ * Draw one throwaway card at boot. Loading the native module and registering three fonts
+ * costs a few hundred milliseconds, and nobody should pay that on their first command.
+ */ export async function warmRankRenderer() {
+    const canvasModule = await loadCanvas();
+    if (!canvasModule) return;
+    ensureFonts(canvasModule);
+    const canvas = canvasModule.createCanvas(8, 8);
+    const ctx = canvas.getContext('2d');
+    ctx.font = `400 12px ${FONT_FAMILY}`;
+    ctx.fillText('Kiyu', 0, 12);
+    await canvas.encode('png');
 }

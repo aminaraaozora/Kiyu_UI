@@ -18,6 +18,7 @@ function withDefaults(doc: Partial<GuildConfigShape> & { guildId: string }): Gui
       drops: { ...DEFAULTS.economy.drops, ...(doc.economy?.drops ?? {}) },
     },
     logs: { ...DEFAULTS.logs, ...(doc.logs ?? {}) },
+    emojiSlots: doc.emojiSlots ?? [],
   };
 }
 

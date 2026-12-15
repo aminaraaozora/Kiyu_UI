@@ -60,6 +60,8 @@ export interface GuildConfigShape {
     };
   };
   logs: { modlogChannelId: string | null };
+  /** Ten card emoji slots; each entry is a custom emoji, a bundled name, or a unicode glyph. */
+  emojiSlots: string[];
 }
 
 /** Central defaults. Copied into every new GuildConfig document. */
@@ -110,6 +112,7 @@ export const DEFAULTS: Omit<GuildConfigShape, 'guildId'> = {
     },
   },
   logs: { modlogChannelId: null },
+  emojiSlots: [],
 };
 
 /** Hard env ceilings guild admins can never exceed. */

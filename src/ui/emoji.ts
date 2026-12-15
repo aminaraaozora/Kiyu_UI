@@ -4,6 +4,8 @@ import { logger } from '../core/logger.js';
 export interface EmojiEntry {
   id: string;
   animated: boolean;
+  /** Application emoji name, used to find the local PNG before hitting the CDN. */
+  name?: string;
 }
 
 const cache = new Map<string, EmojiEntry>();
@@ -18,7 +20,7 @@ export function setEmojiCache(entries: Record<string, EmojiEntry>): void {
 export function emojiEntries(): EmojiEntry[] {
   return EmojiNames.flatMap((name) => {
     const entry = cache.get(name);
-    return entry ? [{ id: entry.id, animated: entry.animated }] : [];
+    return entry ? [{ id: entry.id, animated: entry.animated, name }] : [];
   });
 }
 

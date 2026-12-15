@@ -35,16 +35,17 @@ import cmd32 from '../commands/moderation/warnings.js';
 import cmd33 from '../commands/utility/avatar.js';
 import cmd34 from '../commands/utility/background.js';
 import cmd35 from '../commands/utility/bio.js';
-import cmd36 from '../commands/utility/giveaway.js';
-import cmd37 from '../commands/utility/help.js';
-import cmd38 from '../commands/utility/info.js';
-import cmd39 from '../commands/utility/ping.js';
-import cmd40 from '../commands/utility/say.js';
-import cmd41 from '../commands/utility/serverinfo.js';
-import cmd42 from '../commands/utility/stats.js';
-import cmd43 from '../commands/utility/stick.js';
-import cmd44 from '../commands/utility/uptime.js';
-import cmd45 from '../commands/utility/userinfo.js';
+import cmd36 from '../commands/utility/emoji.js';
+import cmd37 from '../commands/utility/giveaway.js';
+import cmd38 from '../commands/utility/help.js';
+import cmd39 from '../commands/utility/info.js';
+import cmd40 from '../commands/utility/ping.js';
+import cmd41 from '../commands/utility/say.js';
+import cmd42 from '../commands/utility/serverinfo.js';
+import cmd43 from '../commands/utility/stats.js';
+import cmd44 from '../commands/utility/stick.js';
+import cmd45 from '../commands/utility/uptime.js';
+import cmd46 from '../commands/utility/userinfo.js';
 import evt0 from '../events/error.js';
 import evt1 from '../events/guildCreate.js';
 import evt2 from '../events/interactionCreate.js';
@@ -96,7 +97,8 @@ export const commands = [
     cmd42,
     cmd43,
     cmd44,
-    cmd45
+    cmd45,
+    cmd46
 ];
 export const events = [
     evt0,

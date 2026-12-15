@@ -32,6 +32,12 @@ const GuildConfigSchema = new Schema({
         unique: true,
         index: true
     },
+    emojiSlots: {
+        type: [
+            String
+        ],
+        default: []
+    },
     locale: {
         type: String,
         enum: [

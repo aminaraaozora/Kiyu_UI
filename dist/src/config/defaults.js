@@ -46,7 +46,8 @@
     },
     logs: {
         modlogChannelId: null
-    }
+    },
+    emojiSlots: []
 };
 /** Hard env ceilings guild admins can never exceed. */ export const ENV_CEILINGS = {
     perUserDailyRequests: 500,

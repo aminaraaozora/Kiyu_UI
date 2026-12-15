@@ -3,7 +3,8 @@ import { getMember } from '../../db/repositories/economyRepo.js';
 import { rankInfo } from '../../services/leveling/levelingService.js';
 import { profileCard } from '../../ui/cards.js';
 import { fetchAvatarBuffer, renderRankAttachment } from '../../ui/rankImage.js';
-import { emojiImages } from '../../ui/emojiImages.js';
+import { resolveSlots } from '../../ui/emojiSlots.js';
+import { getConfig } from '../../db/repositories/guildConfigRepo.js';
 import { getCardBackground } from '../../db/repositories/cardBackgroundRepo.js';
 import { timeAgo } from '../../ui/timeAgo.js';
 import { Colors } from '../../ui/theme.js';
@@ -22,10 +23,27 @@ export default {
         const locale = await localeOf(interaction);
         const target = interaction.options.getUser('user') ?? interaction.user;
         const guildMember = interaction.options.getMember('user') ?? interaction.member;
-        const [member, level] = await Promise.all([
+        const avatarUrl = target.displayAvatarURL({
+            extension: 'png',
+            size: 256
+        });
+        const bannerUrl = target.banner ? target.bannerURL({
+            size: 1024
+        }) ?? '' : '';
+        const iconUrl = interaction.guild?.iconURL?.({
+            extension: 'png',
+            size: 256
+        }) ?? '';
+        const [member, level, config, avatar, serverIcon, savedBackground, banner] = await Promise.all([
             getMember(guildId, target.id),
-            rankInfo(guildId, target.id)
+            rankInfo(guildId, target.id),
+            getConfig(guildId),
+            fetchAvatarBuffer(avatarUrl),
+            fetchAvatarBuffer(iconUrl),
+            getCardBackground(target.id, 'profile'),
+            bannerUrl ? fetchAvatarBuffer(bannerUrl) : Promise.resolve(null)
         ]);
+        const badges = await resolveSlots(config.emojiSlots);
         const economy = member?.economy;
         const roles = guildMember ? [
             ...guildMember.roles.cache.values()
@@ -33,22 +51,14 @@ export default {
         const attachment = await renderRankAttachment({
             displayName: target.displayName,
             handle: target.username,
-            avatar: await fetchAvatarBuffer(target.displayAvatarURL({
-                extension: 'png',
-                size: 256
-            })),
-            serverIcon: await fetchAvatarBuffer(interaction.guild?.iconURL?.({
-                extension: 'png',
-                size: 256
-            }) ?? ''),
+            avatar,
+            serverIcon,
             serverName: interaction.guild?.name,
-            background: await getCardBackground(target.id, 'profile') ?? (target.banner ? await fetchAvatarBuffer(target.bannerURL({
-                size: 1024
-            }) ?? '') : null),
+            background: savedBackground ?? banner,
             variant: 'profile',
-            bio: (await getMember(guildId, target.id))?.bio ?? '',
+            bio: member?.bio ?? '',
             bioLabel: t(locale, 'card.about'),
-            badges: await emojiImages(9),
+            badges,
             level: level.level,
             rank: level.rank,
             intoLevel: level.intoLevel,

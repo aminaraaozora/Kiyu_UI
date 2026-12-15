@@ -304,6 +304,11 @@ custom emoji. `/level` puts the pill under the avatar and titles the card with t
 bar, uses the **account** name and stacks its emoji 3x3. The server icon sits in a
 free corner of the card with its name, rather than as a small badge squeezed in front of the name.
 
+Cards are built for latency: the emoji row is read from `assets/emojis/generated` instead of the
+Discord CDN, avatars and guild icons are cached for ten minutes with in-flight de-duplication, the
+independent fetches in `/level` and `/profile` run through one `Promise.all`, and the renderer warms
+its fonts at boot. A prefix command (`k rank`) answers in roughly the time it takes to draw the card.
+
 `/level` and `/profile` accept `animated:true`, which returns the same card as a looping GIF with the
 rainbow bar's hue travelling across it (`renderRankAnimation`, 12 frames, 160 ms each — a slow two
 second sweep rather than a flicker). Without it you get a still PNG.
@@ -332,6 +337,19 @@ Text is passed through `plain()` (`src/ui/plainText.ts`) first: Discord markup s
 kept** and painted in colour — the font stack ends in the vendored Twemoji COLR face
 (`assets/fonts/Twemoji.Mozilla.ttf`, CC-BY 4.0), so `Tích cực 5k/1 ngày 🎉` and emoji in a bio or role
 name render as artwork instead of tofu.
+
+Role names are drawn **verbatim** (`verbatim()` in `src/ui/plainText.ts`): separators, Vietnamese
+diacritics and unicode emoji survive untouched, and a custom emoji inside a role name is downloaded
+and painted inline (`src/ui/richText.ts`), exactly as Discord shows it.
+
+The ten card emoji are configurable per guild with `/emoji` (aliases `em`, `ej`, `slt`):
+
+```
+/emoji                                  list the ten slots
+/emoji slot:3 value:☃️                  any unicode emoji
+/emoji slot:1 value:<:kcoin:123456>     any custom emoji
+/emoji reset                            back to the default set
+```
 
 On boot the bot sets up **ten custom emojis** itself (`src/core/emojiStarter.ts`): `kcoin`, `star`,
 `gem`, `crown`, `cherry`, `seven`, `spade`, `heart`, `diamond`, `club` are uploaded as application

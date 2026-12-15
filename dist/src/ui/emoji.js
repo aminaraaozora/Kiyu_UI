@@ -11,7 +11,8 @@ const cache = new Map();
         return entry ? [
             {
                 id: entry.id,
-                animated: entry.animated
+                animated: entry.animated,
+                name
             }
         ] : [];
     });

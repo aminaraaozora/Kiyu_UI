@@ -2,7 +2,8 @@ import { SlashCommandBuilder } from 'discord.js';
 import { rankInfo } from '../../services/leveling/levelingService.js';
 import { levelCard } from '../../ui/cards.js';
 import { fetchAvatarBuffer, renderRankAttachment } from '../../ui/rankImage.js';
-import { emojiImages } from '../../ui/emojiImages.js';
+import { resolveSlots } from '../../ui/emojiSlots.js';
+import { getConfig } from '../../db/repositories/guildConfigRepo.js';
 import { getCardBackground } from '../../db/repositories/cardBackgroundRepo.js';
 import { timeAgo } from '../../ui/timeAgo.js';
 import { Colors } from '../../ui/theme.js';
@@ -22,23 +23,35 @@ export default {
         const target = interaction.options.getUser('user') ?? interaction.user;
         const guildMember = interaction.options.getMember('user') ?? interaction.member;
         const animated = interaction.options.getBoolean('animated') ?? false;
-        const info = await rankInfo(guildId, target.id);
+        const avatarUrl = target.displayAvatarURL({
+            extension: 'png',
+            size: 256
+        });
+        const bannerUrl = target.banner ? target.bannerURL({
+            size: 1024
+        }) ?? '' : '';
+        const iconUrl = interaction.guild?.iconURL?.({
+            extension: 'png',
+            size: 256
+        }) ?? '';
+        // Everything below is independent, so one round trip each runs in parallel.
+        const [info, config, avatar, serverIcon, savedBackground, banner] = await Promise.all([
+            rankInfo(guildId, target.id),
+            getConfig(guildId),
+            fetchAvatarBuffer(avatarUrl),
+            fetchAvatarBuffer(iconUrl),
+            getCardBackground(target.id, 'level'),
+            bannerUrl ? fetchAvatarBuffer(bannerUrl) : Promise.resolve(null)
+        ]);
+        const badges = await resolveSlots(config.emojiSlots);
         const attachment = await renderRankAttachment({
             // Server nickname, not the guild name: "Tich cuc 5k/1 ngay" style.
             displayName: guildMember?.displayName ?? target.displayName,
             handle: target.username,
-            avatar: await fetchAvatarBuffer(target.displayAvatarURL({
-                extension: 'png',
-                size: 256
-            })),
-            serverIcon: await fetchAvatarBuffer(interaction.guild?.iconURL?.({
-                extension: 'png',
-                size: 256
-            }) ?? ''),
+            avatar,
+            serverIcon,
             serverName: interaction.guild?.name,
-            background: await getCardBackground(target.id, 'level') ?? (target.banner ? await fetchAvatarBuffer(target.bannerURL({
-                size: 1024
-            }) ?? '') : null),
+            background: savedBackground ?? banner,
             level: info.level,
             rank: info.rank,
             intoLevel: info.intoLevel,
@@ -70,7 +83,7 @@ export default {
                 }
             ],
             variant: 'level',
-            badges: await emojiImages(10)
+            badges
         }, {
             animated
         });

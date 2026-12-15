@@ -336,6 +336,14 @@
   "utility.bio.saved": "Bio saved. The /profile card will show it.",
   "utility.bio.selfOnly": "You can only edit your own bio.",
   "utility.bio.title": "Bio",
+  "utility.emoji": {
+    "title": "Card emoji",
+    "list": "Current set:",
+    "saved": "Slot {slot} updated.",
+    "reset": "All ten slots are back to the default set.",
+    "unusable": "That emoji could not be read. Use a custom emoji, a bundled emoji name, or a unicode emoji.",
+    "hint": "Change one with `/emoji slot:<1-{count}> value:<emoji>`. Default: {fallback}"
+  },
   "utility.ping.api": "API",
   "utility.ping.title": "Latency",
   "utility.ping.ws": "Gateway",

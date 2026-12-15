@@ -27,7 +27,8 @@ function withDefaults(doc) {
         logs: {
             ...DEFAULTS.logs,
             ...doc.logs ?? {}
-        }
+        },
+        emojiSlots: doc.emojiSlots ?? []
     };
 }
 export async function getConfig(guildId) {

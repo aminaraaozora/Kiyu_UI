@@ -6,3 +6,9 @@ const LEADING_SEPARATOR = /^[\s|•·:;,\-/–—]+/;
  */ export function plain(text) {
     return text.replace(MARKUP, '').replace(/\s*\|\s*/g, ' ').replace(/\s+/g, ' ').replace(LEADING_SEPARATOR, '').trim();
 }
+/**
+ * Text that must reach the canvas untouched: role names keep their separators, diacritics
+ * and unicode emoji. Only runs of whitespace are collapsed, which no name depends on.
+ */ export function verbatim(text) {
+    return text.replace(/\s+/g, ' ').trim();
+}

@@ -15,6 +15,7 @@ const RoleMultiplierSchema = new Schema(
 const GuildConfigSchema = new Schema(
   {
     guildId: { type: String, required: true, unique: true, index: true },
+    emojiSlots: { type: [String], default: [] },
     locale: { type: String, enum: ['vi', 'en'], default: DEFAULTS.locale },
     admins: { type: [String], default: [] },
     prefix: { type: String, default: DEFAULTS.prefix },

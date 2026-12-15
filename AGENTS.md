@@ -90,6 +90,15 @@ bot and `deploy-commands.ts` stop at `assertRuntimeEnv()`, so command loading ca
   a balance outside a transaction/repository helper.
 - Card text goes through `plain()` (`src/ui/plainText.ts`): Discord markup is stripped, unicode emoji
   are kept and rendered by the Twemoji COLR font registered as `Kiyu Emoji`.
+- Role names and bios use `verbatim()` instead: nothing is removed, and custom emoji markup inside
+  them is drawn as an image by `src/ui/richText.ts`. Use `plain()` for free text, `verbatim()` for
+  anything a member wrote and expects to see unchanged.
+- Card emoji live in `GuildConfig.emojiSlots` (ten entries, `/emoji` command). A slot holds a custom
+  emoji mention, a bundled artwork name, or a unicode glyph; `resolveSlots()` in
+  `src/ui/emojiSlots.ts` turns them into `Badge`s. Empty config means the starter ten.
+- Latency rules for card commands: never `await` avatar/background/emoji fetches one by one — put
+  them in one `Promise.all`; emoji art is read from `assets/emojis/generated`, avatars are cached by
+  `fetchAvatarBuffer`.
 - Ten starter emojis are uploaded automatically on boot (`src/core/emojiStarter.ts`); `emo()` falls
   back to unicode only when an upload fails.
 - Scope gate: no `EmbedBuilder`, no HTTP server/dashboard, no forbidden gameplay commands. Prefix

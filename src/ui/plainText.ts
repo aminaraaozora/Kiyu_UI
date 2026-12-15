@@ -14,3 +14,11 @@ export function plain(text: string): string {
     .replace(LEADING_SEPARATOR, '')
     .trim();
 }
+
+/**
+ * Text that must reach the canvas untouched: role names keep their separators, diacritics
+ * and unicode emoji. Only runs of whitespace are collapsed, which no name depends on.
+ */
+export function verbatim(text: string): string {
+  return text.replace(/\s+/g, ' ').trim();
+}

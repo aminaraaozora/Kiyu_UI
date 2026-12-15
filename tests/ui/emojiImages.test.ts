@@ -7,9 +7,9 @@ const PNG_1PX = Buffer.from(
 );
 
 describe('emojiImages', () => {
-  it('downloads the registered emoji as PNG bytes', async () => {
-    setEmojiCache({ kcoin: { id: '111', animated: false }, trophy: { id: '222', animated: true } });
-    const fetchMock = vi.fn(async () => new Response(PNG_1PX, { headers: { 'content-type': 'image/png' } }));
+  it('reads bundled artwork instead of waiting on the CDN', async () => {
+    setEmojiCache({ kcoin: { id: '111', animated: false }, trophy: { id: '222', animated: false } });
+    const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
 
     const { emojiImages } = await import('../../src/ui/emojiImages.js');
@@ -17,16 +17,30 @@ describe('emojiImages', () => {
 
     expect(images).toHaveLength(2);
     expect(images[0]!.subarray(1, 4).toString()).toBe('PNG');
-    expect(fetchMock).toHaveBeenCalledWith('https://cdn.discordapp.com/emojis/111.png?size=64', expect.anything());
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('returns an empty list when the CDN fails instead of throwing', async () => {
-    setEmojiCache({ kcoin: { id: '333', animated: false } });
+  it('downloads the CDN copy when no bundled art matches the name', async () => {
+    setEmojiCache({ kcoin: { id: '111', animated: false } });
+    const fetchMock = vi.fn(async () => new Response(PNG_1PX, { headers: { 'content-type': 'image/png' } }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const { emojiImageById } = await import('../../src/ui/emojiImages.js');
+    const image = await emojiImageById('999');
+
+    expect(image?.subarray(1, 4).toString()).toBe('PNG');
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://cdn.discordapp.com/emojis/999.png?size=64',
+      expect.anything(),
+    );
+  });
+
+  it('returns null when the CDN fails instead of throwing', async () => {
     vi.stubGlobal('fetch', async () => {
       throw new Error('offline');
     });
 
-    const { emojiImages } = await import('../../src/ui/emojiImages.js');
-    await expect(emojiImages(8)).resolves.toEqual([]);
+    const { emojiImageById } = await import('../../src/ui/emojiImages.js');
+    await expect(emojiImageById('404')).resolves.toBeNull();
   });
 });

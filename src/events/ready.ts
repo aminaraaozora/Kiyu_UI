@@ -4,6 +4,7 @@ import { syncCommands } from '../core/commandSync.js';
 import { warmEmojiCache } from '../core/emojiBoot.js';
 import { startEmojiArtSync } from '../core/emojiArt.js';
 import { ensureStarterEmojis } from '../core/emojiStarter.js';
+import { warmRankRenderer } from '../ui/rankImage.js';
 import { resumeGiveaways } from '../services/giveaway/giveawayService.js';
 
 export default {
@@ -11,6 +12,9 @@ export default {
   once: true,
   async execute(client: Client<true>): Promise<void> {
     const count = await warmEmojiCache();
+    void warmRankRenderer().catch((err: unknown) => {
+      logger.warn({ err }, 'rank renderer warmup failed');
+    });
     void ensureStarterEmojis(client).catch((err: unknown) => {
       logger.warn({ err }, 'starter emoji setup failed');
     });
