@@ -303,9 +303,11 @@ function drawBar(
   ctx.save();
   roundedRect(ctx, x, y, filled, h, h / 2);
   ctx.clip();
+  // One full spectrum across the whole track, so the fill reveals it rather than squashing
+  // it, and 24 stops keep the interpolation smooth instead of six hard blocks.
   const gradient = ctx.createLinearGradient(x, y, x + w, y);
-  for (let i = 0; i <= 6; i += 1) {
-    gradient.addColorStop(i / 6, `hsl(${(phase + i * 60) % 360}, 92%, 62%)`);
+  for (let i = 0; i <= 24; i += 1) {
+    gradient.addColorStop(i / 24, `hsl(${(phase + (i * 360) / 24) % 360}, 100%, 58%)`);
   }
   ctx.fillStyle = gradient;
   ctx.fillRect(x, y, filled, h);
@@ -732,8 +734,16 @@ export async function renderRankAnimation(input: RankImageInput): Promise<Buffer
     paintBarBlock(ctx, { ...input, barPhase: (frame * 360) / ANIMATION_FRAMES }, m);
 
     const { data } = ctx.getImageData(0, 0, m.width, m.height);
-    palette ??= quantize(data, 128, { format: 'rgb444' });
-    encoder.writeFrame(applyPalette(data, palette, 'rgb444'), m.width, m.height, {
+    if (!palette) {
+      // The rainbow is a small part of the frame but the part that must not band, so feed
+      // the bar to the median cut several times over and let it win the palette budget.
+      const bar = ctx.getImageData(m.bar.x, m.bar.y, m.bar.w, m.bar.h).data;
+      const sample = new Uint8ClampedArray(data.length + bar.length * 6);
+      sample.set(data, 0);
+      for (let copy = 0; copy < 6; copy += 1) sample.set(bar, data.length + copy * bar.length);
+      palette = quantize(sample, 256, { format: 'rgb565' });
+    }
+    encoder.writeFrame(applyPalette(data, palette, 'rgb565'), m.width, m.height, {
       palette,
       delay: ANIMATION_DELAY_MS,
     });
