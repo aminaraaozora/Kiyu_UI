@@ -83,6 +83,13 @@ async function main() {
     process.on('unhandledRejection', (reason)=>logger.error({
             err: reason
         }, 'unhandled rejection'));
+    // Log before the process dies so a restart is never silent; the supervisor starts us again.
+    process.on('uncaughtException', (err)=>{
+        logger.fatal({
+            err
+        }, 'uncaught exception, exiting');
+        setTimeout(()=>process.exit(1), 250).unref();
+    });
     await client.login(env.DISCORD_TOKEN);
 }
 main().catch((err)=>{

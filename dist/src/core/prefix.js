@@ -315,7 +315,13 @@ async function resolveOne(option, raw, message) {
         void channel.sendTyping().catch(()=>null);
     }
     /** First payload becomes the reply, later ones edit it so animations keep one message. */ async deliver(payload) {
-        if (!this.channel.isSendable()) return;
+        if (!this.channel.isSendable()) {
+            logger.warn({
+                command: this.commandName,
+                channelId: this.channelId
+            }, 'prefix reply dropped: channel not sendable');
+            return;
+        }
         const body = channelSafe(payload);
         if (this.sent) {
             await this.sent.edit(body);
@@ -384,6 +390,15 @@ function notice(locale, body, color = Colors.error) {
         throw err;
     }
     const interaction = new PrefixInteraction(message, command.data.name, options);
+    const started = Date.now();
+    const watchdog = setTimeout(()=>{
+        logger.warn({
+            command: command.data.name,
+            guildId: message.guildId,
+            ms: Date.now() - started
+        }, 'prefix command still running, the member is waiting');
+    }, 5000);
+    watchdog.unref?.();
     try {
         await command.execute(interaction);
     } catch (err) {
@@ -402,5 +417,7 @@ function notice(locale, body, color = Colors.error) {
         }, 'prefix command failed');
         await interaction.editReply(notice(locale, t(locale, 'common.error.generic')));
         interaction.deleteAfter();
+    } finally{
+        clearTimeout(watchdog);
     }
 }

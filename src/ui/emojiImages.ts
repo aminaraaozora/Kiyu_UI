@@ -5,6 +5,7 @@ import { emojiEntries } from './emoji.js';
 
 const cache = new Map<string, Buffer>();
 const TTL_MS = 6 * 60 * 60 * 1000;
+const CACHE_LIMIT = 512;
 const fetchedAt = new Map<string, number>();
 
 /** Rendered artwork ships with the bot, so the common case never touches the network. */
@@ -38,6 +39,13 @@ export async function emojiImageById(id: string): Promise<Buffer | null> {
 
   const buffer = await download(id);
   if (!buffer) return null;
+  if (cache.size >= CACHE_LIMIT) {
+    const oldest = cache.keys().next().value;
+    if (oldest) {
+      cache.delete(oldest);
+      fetchedAt.delete(oldest);
+    }
+  }
   cache.set(id, buffer);
   fetchedAt.set(id, Date.now());
   return buffer;

@@ -4,6 +4,7 @@ import { logger } from '../core/logger.js';
 import { emojiEntries } from './emoji.js';
 const cache = new Map();
 const TTL_MS = 6 * 60 * 60 * 1000;
+const CACHE_LIMIT = 512;
 const fetchedAt = new Map();
 /** Rendered artwork ships with the bot, so the common case never touches the network. */ function localArt(name) {
     const path = resolve(process.cwd(), 'assets', 'emojis', 'generated', `${name}.png`);
@@ -34,6 +35,13 @@ async function download(id) {
     if (cached && at && Date.now() - at < TTL_MS) return cached;
     const buffer = await download(id);
     if (!buffer) return null;
+    if (cache.size >= CACHE_LIMIT) {
+        const oldest = cache.keys().next().value;
+        if (oldest) {
+            cache.delete(oldest);
+            fetchedAt.delete(oldest);
+        }
+    }
     cache.set(id, buffer);
     fetchedAt.set(id, Date.now());
     return buffer;

@@ -278,9 +278,12 @@ function drawCover(
   w: number,
   h: number,
 ): void {
-  const scale = Math.max(w / image.width, h / image.height);
-  const dw = image.width * scale;
-  const dh = image.height * scale;
+  const { width, height } = image;
+  if (!(width > 0) || !(height > 0)) return;
+  const scale = Math.max(w / width, h / height);
+  const dw = width * scale;
+  const dh = height * scale;
+  if (!Number.isFinite(dw) || !Number.isFinite(dh) || dw <= 0 || dh <= 0) return;
   ctx.drawImage(image as never, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
 }
 
@@ -627,7 +630,7 @@ function paintCard(ctx: SKRSContext2D, input: RankImageInput, art: LoadedCardArt
         ctx.restore();
         return;
       }
-      ctx.drawImage(badge, x, y, size, size);
+      if (badge.width > 0 && badge.height > 0) ctx.drawImage(badge, x, y, size, size);
     });
   }
 
@@ -645,8 +648,14 @@ async function loadCardArt(
   input: RankImageInput,
   m: CardMetrics,
 ): Promise<LoadedCardArt> {
-  const load = async (buffer?: Buffer | null): Promise<LoadedImage | null> =>
-    buffer ? await canvasModule.loadImage(buffer).catch(() => null) : null;
+  // A corrupt or truncated upload can decode to a zero-sized image, and drawing that hands
+  // Skia an infinite scale factor, which aborts the whole process instead of throwing.
+  const load = async (buffer?: Buffer | null): Promise<LoadedImage | null> => {
+    if (!buffer) return null;
+    const image = await canvasModule.loadImage(buffer).catch(() => null);
+    if (!image) return null;
+    return image.width > 0 && image.height > 0 ? image : null;
+  };
   const badgeCap = m.emoji.align === 'right' ? m.emoji.columns : m.emoji.columns * 3;
   const richText = [...(input.roles ?? []), input.bio ?? ''].map((text) => splitRich(verbatim(text)));
   const richIds = richEmojiIds(richText.flat());
@@ -805,6 +814,8 @@ export async function renderLevelUpBanner(input: {
 /** Avatar or banner bytes; `null` when the CDN is unreachable or slow. */
 const avatarCache = new Map<string, { buffer: Buffer; at: number }>();
 const AVATAR_TTL_MS = 10 * 60_000;
+/** A busy guild would otherwise grow this map without limit and starve the process. */
+const AVATAR_CACHE_LIMIT = 256;
 const inflight = new Map<string, Promise<Buffer | null>>();
 
 /**
@@ -825,6 +836,10 @@ export async function fetchAvatarBuffer(url: string): Promise<Buffer | null> {
       const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
       if (!res.ok) return null;
       const buffer = Buffer.from(await res.arrayBuffer());
+      if (avatarCache.size >= AVATAR_CACHE_LIMIT) {
+        const oldest = avatarCache.keys().next().value;
+        if (oldest) avatarCache.delete(oldest);
+      }
       avatarCache.set(url, { buffer, at: Date.now() });
       return buffer;
     } catch {
@@ -844,15 +859,37 @@ export async function fetchAvatarBuffer(url: string): Promise<Buffer | null> {
  */
 export async function renderRankAttachment(
   input: RankImageInput,
-  options: { animated?: boolean } = {},
+  options: { animated?: boolean; timeoutMs?: number } = {},
 ): Promise<AttachmentBuilder | null> {
+  const started = Date.now();
+  const timeoutMs = options.timeoutMs ?? 8000;
+  const render = options.animated ? renderRankAnimation(input) : renderRankCard(input);
+
   try {
-    if (options.animated) {
-      return new AttachmentBuilder(await renderRankAnimation(input), { name: 'card.gif' });
+    // A stuck decode must never leave the member with a typing indicator and no answer.
+    const buffer = await Promise.race([
+      render,
+      new Promise<null>((resolve) => {
+        setTimeout(() => resolve(null), timeoutMs).unref?.();
+      }),
+    ]);
+    if (!buffer) {
+      logger.warn(
+        { variant: input.variant, animated: options.animated, timeoutMs },
+        'rank image render timed out, falling back to the text card',
+      );
+      return null;
     }
-    return new AttachmentBuilder(await renderRankCard(input), { name: 'card.png' });
+    logger.debug(
+      { variant: input.variant, animated: options.animated, ms: Date.now() - started },
+      'rank image rendered',
+    );
+    return new AttachmentBuilder(buffer, { name: options.animated ? 'card.gif' : 'card.png' });
   } catch (err) {
-    logger.warn({ err }, 'rank image render failed, falling back to the text card');
+    logger.warn(
+      { err, variant: input.variant, ms: Date.now() - started },
+      'rank image render failed, falling back to the text card',
+    );
     return null;
   }
 }

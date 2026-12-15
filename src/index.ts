@@ -72,6 +72,11 @@ async function main(): Promise<void> {
   process.on('SIGINT', () => void shutdown('SIGINT'));
   process.on('SIGTERM', () => void shutdown('SIGTERM'));
   process.on('unhandledRejection', (reason) => logger.error({ err: reason }, 'unhandled rejection'));
+  // Log before the process dies so a restart is never silent; the supervisor starts us again.
+  process.on('uncaughtException', (err) => {
+    logger.fatal({ err }, 'uncaught exception, exiting');
+    setTimeout(() => process.exit(1), 250).unref();
+  });
 
   await client.login(env.DISCORD_TOKEN);
 }

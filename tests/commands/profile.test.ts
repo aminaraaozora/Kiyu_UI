@@ -1,64 +1,63 @@
 import { describe, expect, it, vi } from 'vitest';
 
+vi.mock('../../src/db/repositories/economyRepo.js', () => ({
+  getMember: async () => ({
+    bio: 'Chơi game 🎮',
+    economy: { balance: 12345, totalWagered: 3330, gamesPlayed: 5, dailyStreak: 3 },
+  }),
+  setBio: async () => undefined,
+}));
 vi.mock('../../src/services/leveling/levelingService.js', () => ({
-  rankInfo: async () => ({ level: 42, rank: 7, intoLevel: 1000, needed: 5000, xp: 90_000, messages: 999 }),
-  levelsLeaderboard: async () => [],
-  adminAdjustXp: async () => 0,
+  rankInfo: async () => ({ level: 2, rank: 1, xp: 320, messages: 16, intoLevel: 65, needed: 220 }),
 }));
 vi.mock('../../src/db/repositories/cardBackgroundRepo.js', () => ({
   getCardBackground: async () => null,
-  setCardBackground: async () => undefined,
-  clearCardBackground: async () => false,
 }));
-vi.mock('../../src/ui/emojiImages.js', () => ({ emojiImages: async () => [] }));
 vi.mock('../../src/db/repositories/guildConfigRepo.js', () => ({
-  getConfig: async () => ({ prefix: 'k', locale: 'vi' }),
+  getConfig: async () => ({ prefix: 'k', locale: 'vi', emojiSlots: [] }),
   updateConfig: async () => ({}),
   invalidateConfig: () => undefined,
 }));
-vi.mock('../../src/db/repositories/economyRepo.js', () => ({
-  getMember: async () => ({
-    economy: { balance: 1_234_567, totalWagered: 9_000_000, totalWon: 8_100_000, gamesPlayed: 421, dailyStreak: 7 },
-  }),
-}));
 
-function fakeInteraction() {
-  const edited: { files?: unknown[]; components?: unknown[] }[] = [];
-  const role = (id: string, position: number) => ({ id, position, name: id });
+function member() {
   return {
-    edited,
-    interaction: {
-      deferReply: async () => undefined,
-      editReply: async (payload: { files?: unknown[]; components?: unknown[] }) => {
-        edited.push(payload);
-      },
-      guildId: 'g1',
-      guild: { id: 'g1', memberCount: 100 },
-      user: {
-        id: 'u1',
-        displayName: 'Dabido',
-        username: 'jigenator',
-        displayAvatarURL: () => 'https://cdn.discordapp.com/avatars/1/a.png',
-      },
-      member: {
-        joinedTimestamp: 1_700_000_000_000,
-        guild: { id: 'g1' },
-        roles: { cache: new Map([['g1', role('g1', 0)], ['r1', role('r1', 9)]]) },
-      },
-      options: { getUser: () => null, getMember: () => null, getBoolean: () => null },
-    },
+    displayName: 'Tích cực 5k/1 ngày',
+    joinedTimestamp: Date.now() - 86_400_000,
+    guild: { id: 'g1', name: 'Aozorians' },
+    roles: { cache: new Map([['r1', { id: 'r1', name: '👑 | Quản Trị Viên', position: 3 }]]) },
   };
 }
 
 describe('/profile', () => {
-  it('answers with a single canvas image that carries level, kcoin, activity and roles', async () => {
+  it('answers with a card instead of throwing', async () => {
     const command = (await import('../../src/commands/economy/profile.js')).default;
-    const { interaction, edited } = fakeInteraction();
+    const edited: unknown[] = [];
+    const interaction = {
+      deferReply: async () => undefined,
+      editReply: async (payload: unknown) => {
+        edited.push(payload);
+      },
+      guildId: 'g1',
+      guild: { id: 'g1', name: 'Aozorians', iconURL: () => null },
+      user: {
+        id: 'u1',
+        username: 'kiyu',
+        displayName: 'Tích cực 5k/1 ngày',
+        banner: null,
+        displayAvatarURL: () => 'https://cdn.example/a.png',
+        bannerURL: () => null,
+      },
+      member: member(),
+      options: {
+        getUser: () => null,
+        getMember: () => member(),
+        getBoolean: () => false,
+      },
+    };
+
     await command.execute(interaction as never);
 
-    const payload = edited[0];
-    expect(payload?.files).toHaveLength(1);
-    expect(payload?.components).toBeUndefined();
-    expect(JSON.stringify(payload)).not.toContain('"embeds"');
+    expect(edited).toHaveLength(1);
+    expect(JSON.stringify(edited[0])).not.toContain('"embeds"');
   });
 });

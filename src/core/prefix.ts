@@ -330,7 +330,10 @@ export class PrefixInteraction {
 
   /** First payload becomes the reply, later ones edit it so animations keep one message. */
   private async deliver(payload: Payload): Promise<void> {
-    if (!this.channel.isSendable()) return;
+    if (!this.channel.isSendable()) {
+      logger.warn({ command: this.commandName, channelId: this.channelId }, 'prefix reply dropped: channel not sendable');
+      return;
+    }
     const body = channelSafe(payload) as never;
     if (this.sent) {
       await this.sent.edit(body);
@@ -419,6 +422,15 @@ export async function runPrefixCommand(message: Message<true>, ctx: PrefixContex
   }
 
   const interaction = new PrefixInteraction(message, command.data.name, options);
+  const started = Date.now();
+  const watchdog = setTimeout(() => {
+    logger.warn(
+      { command: command.data.name, guildId: message.guildId, ms: Date.now() - started },
+      'prefix command still running, the member is waiting',
+    );
+  }, 5000);
+  watchdog.unref?.();
+
   try {
     await command.execute(interaction as never);
   } catch (err) {
@@ -434,5 +446,7 @@ export async function runPrefixCommand(message: Message<true>, ctx: PrefixContex
     );
     await interaction.editReply(notice(locale, t(locale, 'common.error.generic')));
     interaction.deleteAfter();
+  } finally {
+    clearTimeout(watchdog);
   }
 }
