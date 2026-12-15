@@ -7,6 +7,7 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
+  { hash: '7e32710', date: '2026-12-15', vi: "ten vai tro giu nguyen dau va emoji, tu chinh 10 emoji, prefix tra loi nhanh", en: "verbatim role names, configurable emoji slots, faster prefix replies" },
   { hash: '1c0677d', date: '2026-12-15', vi: "cho phep emoji unicode tren card, tu dong tao 10 emoji tuy chinh", en: "unicode emoji on cards, self-setup 10 custom emojis" },
   { hash: '5f32b01', date: '2026-12-15', vi: "tieu su cho profile, ten level lay nickname server, rainbow cham hon", en: "bio line, server nickname on level card, slower rainbow" },
   { hash: '355b3b6', date: '2026-12-15', vi: "banner lên cấp, font Minecraft, thanh XP rainbow (GIF), sửa /background", en: "level-up banner, pixel font, rainbow GIF bar, per-card art fix" },
@@ -21,5 +22,4 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   { hash: '01c0dce', date: '2026-12-14', vi: "tự cài canvas từ index.js khi panel thiếu dependency", en: "install the optional canvas module from index.js" },
   { hash: '426513d', date: '2026-12-14', vi: "bật lại card canvas, import lazy + hook cài dependency cho panel", en: "bring back canvas cards with a lazy import and a panel deploy hook" },
   { hash: '015b42e', date: '2026-12-14', vi: "Revert \"chore: drop the canvas dependency after the revert\"", en: "Revert \"chore: drop the canvas dependency after the revert\"" },
-  { hash: '8981e18', date: '2026-12-14', vi: "bỏ dependency canvas sau khi revert", en: "drop the canvas dependency after the revert" },
 ];
