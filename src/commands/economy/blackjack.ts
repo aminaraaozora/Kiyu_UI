@@ -18,7 +18,7 @@ export default {
       o.setName('bet').setDescription('Bet amount, "all" or "half"').setRequired(true),
     ),
   cooldownSeconds: 5,
-  aliases: ['bj'],
+  aliases: ['bj', 'blk'],
   async execute(interaction) {
     await interaction.deferReply();
     const guildId = gid(interaction);

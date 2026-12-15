@@ -7,7 +7,8 @@ import { gid, localeOf } from '../../core/cmdHelpers.js';
 export default {
     data: new SlashCommandBuilder().setName('userinfo').setDescription('Show member information').addUserOption((o)=>o.setName('user').setDescription('Member to inspect')),
     aliases: [
-        'ui'
+        'ui',
+        'who'
     ],
     async execute (interaction) {
         await interaction.deferReply();

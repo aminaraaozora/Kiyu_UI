@@ -111,10 +111,12 @@ bot and `deploy-commands.ts` stop at `assertRuntimeEnv()`, so command loading ca
 - Commands and events load from `src/generated/registry.ts`, produced by `npm run gen:registry`
   (`build`, `bundle` and `dev` run it first). The registry is committed; `tests/core/registry.test.ts`
   fails if it drifts from the folders.
-- **Every new command ships with prefix aliases** (`aliases: [...]` in the same file): at most 4
-  characters, lowercase, unique across the registry, never equal to another command's name.
-  `tests/core/aliases.test.ts` fails otherwise. Pick the obvious short form first (`bio` -> `ab`,
-  `abt`, `me`), so `k abt` works right after the idea lands instead of a later cleanup pass.
+- **Every new command ships with at least two prefix aliases** (`aliases: [...]` in the same file):
+  at most 4 characters, lowercase, unique across the registry, never equal to another command's name.
+  `tests/core/aliases.test.ts` fails otherwise. Give the abbreviation and the readable word
+  (`profile` -> `pr`, `pf`; `leaderboard` -> `lb`, `top`), so `k top` works right after the idea lands.
+- `/level` and `/profile` always send the animated rainbow GIF; `renderRankAttachment` falls back to
+  the static PNG only when the GIF exceeds Discord's upload ceiling.
 - Prefix commands (`k balance`) reuse the slash handlers through `src/core/prefix.ts`:
   `parsePrefix` → `resolveOptions` → `PrefixInteraction` (a message-backed shim for
   deferReply/editReply/reply). New commands need no extra work to support the prefix.

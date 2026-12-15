@@ -755,33 +755,56 @@ const inflight = new Map();
 /**
  * Render the card as an attachment. Returns `null` when the native canvas module cannot
  * load on this host, so callers can fall back to the text card.
- */ export async function renderRankAttachment(input, options = {}) {
+ */ /** Discord refuses anything above 8 MB on an unboosted guild, so stop short of it. */ const MAX_ATTACHMENT_BYTES = 7_500_000;
+async function withTimeout(work, ms) {
+    return Promise.race([
+        work,
+        new Promise((resolve)=>{
+            setTimeout(()=>resolve(null), ms).unref?.();
+        })
+    ]);
+}
+export async function renderRankAttachment(input, options = {}) {
     const started = Date.now();
     const timeoutMs = options.timeoutMs ?? 8000;
-    const render = options.animated ? renderRankAnimation(input) : renderRankCard(input);
+    const maxBytes = options.maxBytes ?? MAX_ATTACHMENT_BYTES;
+    const animated = options.animated ?? true;
     try {
         // A stuck decode must never leave the member with a typing indicator and no answer.
-        const buffer = await Promise.race([
-            render,
-            new Promise((resolve)=>{
-                setTimeout(()=>resolve(null), timeoutMs).unref?.();
-            })
-        ]);
-        if (!buffer) {
+        const gif = animated ? await withTimeout(renderRankAnimation(input), timeoutMs) : null;
+        if (gif && gif.length <= maxBytes) {
+            logger.debug({
+                variant: input.variant,
+                bytes: gif.length,
+                ms: Date.now() - started
+            }, 'rank gif rendered');
+            return new AttachmentBuilder(gif, {
+                name: 'card.gif'
+            });
+        }
+        if (gif) {
             logger.warn({
                 variant: input.variant,
-                animated: options.animated,
+                bytes: gif.length,
+                maxBytes
+            }, 'animated card too large for Discord, sending the static card');
+        }
+        const png = await withTimeout(renderRankCard(input), timeoutMs);
+        if (!png) {
+            logger.warn({
+                variant: input.variant,
+                animated,
                 timeoutMs
-            }, 'rank image render timed out, falling back to the text card');
+            }, 'rank image render timed out, using the text card');
             return null;
         }
         logger.debug({
             variant: input.variant,
-            animated: options.animated,
+            bytes: png.length,
             ms: Date.now() - started
-        }, 'rank image rendered');
-        return new AttachmentBuilder(buffer, {
-            name: options.animated ? 'card.gif' : 'card.png'
+        }, 'rank card rendered');
+        return new AttachmentBuilder(png, {
+            name: 'card.png'
         });
     } catch (err) {
         logger.warn({

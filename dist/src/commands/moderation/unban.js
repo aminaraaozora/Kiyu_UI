@@ -8,7 +8,8 @@ import { UserError } from '../../types/errors.js';
 export default {
     data: new SlashCommandBuilder().setName('unban').setDescription('Unban a user id').setDefaultMemberPermissions(PermissionFlagsBits.BanMembers).addStringOption((o)=>o.setName('user_id').setDescription('User id to unban').setRequired(true)).addStringOption((o)=>o.setName('reason').setDescription('Reason')),
     aliases: [
-        'ub'
+        'ub',
+        'unb'
     ],
     async execute (interaction) {
         if (!await can(interaction, PermissionFlagsBits.BanMembers)) throw new UserError('common.error.permission');

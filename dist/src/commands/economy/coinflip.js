@@ -26,7 +26,8 @@ export default {
         })).addStringOption((o)=>o.setName('bet').setDescription('Bet amount, "all" or "half"').setRequired(true)),
     cooldownSeconds: 5,
     aliases: [
-        'cf'
+        'cf',
+        'flip'
     ],
     async execute (interaction) {
         await interaction.deferReply();

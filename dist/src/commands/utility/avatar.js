@@ -7,7 +7,8 @@ import { localeOf } from '../../core/cmdHelpers.js';
 export default {
     data: new SlashCommandBuilder().setName('avatar').setDescription('Show a member avatar').addUserOption((o)=>o.setName('user').setDescription('Member')),
     aliases: [
-        'av'
+        'av',
+        'pfp'
     ],
     async execute (interaction) {
         await interaction.deferReply();

@@ -17,7 +17,7 @@ export default {
     .addStringOption((o) =>
       o.setName('prefix').setDescription('Prefix mới, 1-5 ký tự, không dấu cách').setRequired(true).setMinLength(1).setMaxLength(5),
     ),
-  aliases: ['sp'],
+  aliases: ['sp', 'pre'],
   async execute(interaction) {
     await interaction.deferReply();
     const locale = await localeOf(interaction);

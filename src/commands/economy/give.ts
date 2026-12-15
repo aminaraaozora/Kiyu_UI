@@ -19,7 +19,7 @@ export default {
       o.setName('amount').setDescription('Amount, or "all" / "half"').setRequired(true),
     ),
   cooldownSeconds: 10,
-  aliases: ['g'],
+  aliases: ['g', 'pay'],
   async execute(interaction) {
     const guildId = gid(interaction);
     const locale = await localeOf(interaction);

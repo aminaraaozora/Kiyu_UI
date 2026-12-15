@@ -7,7 +7,8 @@ import { localeOf } from '../../core/cmdHelpers.js';
 export default {
     data: new SlashCommandBuilder().setName('ping').setDescription('Check bot latency'),
     aliases: [
-        'p'
+        'p',
+        'pong'
     ],
     async execute (interaction) {
         await interaction.deferReply();

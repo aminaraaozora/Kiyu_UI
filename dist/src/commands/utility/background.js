@@ -80,7 +80,8 @@ export default {
             value: 'both'
         })).addBooleanOption((o)=>o.setName('reset').setDescription('Xoá ảnh nền đã đặt')),
     aliases: [
-        'bg'
+        'bg',
+        'wall'
     ],
     async execute (interaction) {
         await interaction.deferReply();

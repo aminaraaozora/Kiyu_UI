@@ -19,7 +19,7 @@ export default {
     .addIntegerOption((o) =>
       o.setName('page').setDescription('Page number').setMinValue(1),
     ),
-  aliases: ['ws'],
+  aliases: ['ws', 'wn'],
   async execute(interaction) {
     if (!(await can(interaction, PermissionFlagsBits.ModerateMembers))) throw new UserError('common.error.permission');
     await interaction.deferReply();

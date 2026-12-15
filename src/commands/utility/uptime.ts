@@ -9,7 +9,7 @@ import type { Command } from '../../types/index.js';
 
 export default {
   data: new SlashCommandBuilder().setName('uptime').setDescription('Show bot uptime'),
-  aliases: ['up'],
+  aliases: ['up', 'upt'],
   async execute(interaction) {
     await interaction.deferReply();
     const locale = await localeOf(interaction);

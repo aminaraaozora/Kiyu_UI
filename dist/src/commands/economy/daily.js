@@ -10,7 +10,8 @@ export default {
     data: new SlashCommandBuilder().setName('daily').setDescription('Claim your daily kcoin'),
     cooldownSeconds: 5,
     aliases: [
-        'd'
+        'd',
+        'day'
     ],
     async execute (interaction) {
         await interaction.deferReply();

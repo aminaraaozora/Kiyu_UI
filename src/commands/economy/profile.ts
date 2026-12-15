@@ -19,9 +19,8 @@ export default {
   data: new SlashCommandBuilder()
     .setName('profile')
     .setDescription('Hồ sơ: cấp độ, kcoin, hoạt động và vai trò')
-    .addUserOption((o) => o.setName('user').setDescription('Thành viên cần xem'))
-    .addBooleanOption((o) => o.setName('animated').setDescription('Thanh XP chuyển màu (trả về GIF)')),
-  aliases: ['pr'],
+    .addUserOption((o) => o.setName('user').setDescription('Thành viên cần xem')),
+  aliases: ['pr', 'pf'],
   async execute(interaction) {
     await interaction.deferReply();
     const guildId = gid(interaction);
@@ -94,7 +93,7 @@ export default {
             amount: (economy?.totalWagered ?? 0).toLocaleString(locale),
           })}`
         : undefined,
-    }, { animated: interaction.options.getBoolean('animated') ?? false });
+    });
 
     if (!attachment) {
       await interaction.editReply(

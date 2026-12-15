@@ -5,8 +5,8 @@ import { parsePrefix } from '../../src/core/prefix.js';
 import type { Command } from '../../src/types/index.js';
 
 describe('command aliases', () => {
-  it('gives every command at least one short alias', () => {
-    const missing = commands.filter((c) => !c.aliases?.length).map((c) => c.data.name);
+  it('gives every command at least two short aliases', () => {
+    const missing = commands.filter((c) => (c.aliases?.length ?? 0) < 2).map((c) => c.data.name);
     expect(missing).toEqual([]);
   });
 

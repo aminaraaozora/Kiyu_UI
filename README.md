@@ -309,9 +309,9 @@ Discord CDN, avatars and guild icons are cached for ten minutes with in-flight d
 independent fetches in `/level` and `/profile` run through one `Promise.all`, and the renderer warms
 its fonts at boot. A prefix command (`k rank`) answers in roughly the time it takes to draw the card.
 
-`/level` and `/profile` accept `animated:true`, which returns the same card as a looping GIF with the
-rainbow bar's hue travelling across it (`renderRankAnimation`, 12 frames, 160 ms each — a slow two
-second sweep rather than a flicker). Without it you get a still PNG.
+`/level` and `/profile` always return a looping GIF whose rainbow bar travels (`renderRankAnimation`,
+12 frames, 160 ms each — a slow two second sweep rather than a flicker). The GIF is only dropped for a
+still PNG when it would exceed 7.5 MB, which Discord refuses to upload.
 
 `/bio text:<...>` (aliases `ab`, `abt`, `me`) stores one line per member and `/profile` prints it under
 a `Tiểu sử` heading, wrapped to two lines.
@@ -395,58 +395,62 @@ commit body; otherwise the cleaned commit subject is used.
 
 #### Aliases
 
-Every command has a short alias so a message can stay short (`kbj 100` instead of
+Every command ships at least two short aliases so a message can stay short (`kbj 100` instead of
 `kblackjack 100`). Aliases are registered next to the command name, so `/help` prints them too.
 
 | Command | Aliases |
 |---|---|
-| `add-admin` | `aa` |
-| `list-admins` | `la` |
-| `remove-admin` | `ra` |
-| `ai` | `a` |
-| `config` | `cfg` |
-| `setprefix` | `sp` |
-| `setup` | `su` |
-| `add-kcoin` | `ak` |
-| `balance` | `b`, `bal` |
-| `blackjack` | `bj` |
-| `coinflip` | `cf` |
-| `daily` | `d` |
-| `economy` | `eco` |
-| `give` | `g` |
-| `leaderboard` | `lb` |
-| `profile` | `pr` |
-| `slots` | `s` |
-| `levels` | `lv` |
-| `level` | `r`, `rank` |
-| `ban` | `bn` |
-| `case` | `cs` |
-| `delwarn` | `dw` |
-| `kick` | `kc` |
-| `lock` | `lk` |
-| `modlog` | `ml` |
-| `purge` | `pg` |
-| `slowmode` | `sm` |
-| `timeout` | `to` |
-| `unban` | `ub` |
-| `unlock` | `ul` |
-| `untimeout` | `ut` |
-| `warn` | `w` |
-| `warnings` | `ws` |
-| `avatar` | `av` |
-| `giveaway` | `gw` |
-| `help` | `h` |
-| `info` | `i`, `inf` |
-| `ping` | `p` |
-| `say` | `sy` |
-| `serverinfo` | `si` |
-| `stats` | `st` |
-| `stick` | `sk` |
-| `uptime` | `up` |
-| `userinfo` | `ui` |
+| `add-admin` | `aa` `ada` |
+| `list-admins` | `la` `lad` |
+| `remove-admin` | `ra` `rma` |
+| `ai` | `a` `ask` |
+| `config` | `cfg` `conf` |
+| `setprefix` | `sp` `pre` |
+| `setup` | `su` `stp` |
+| `add-kcoin` | `ak` `add` |
+| `balance` | `b` `bal` `kc2` |
+| `blackjack` | `bj` `blk` |
+| `coinflip` | `cf` `flip` |
+| `daily` | `d` `day` |
+| `economy` | `eco` `econ` |
+| `give` | `g` `pay` |
+| `leaderboard` | `lb` `top` |
+| `profile` | `pr` `pf` |
+| `slots` | `s` `slot` |
+| `level` | `r` `rank` `lvl` |
+| `levels` | `lv` `lvs` |
+| `ban` | `bn` `bam` |
+| `case` | `cs` `cse` |
+| `delwarn` | `dw` `rmw` |
+| `kick` | `kc` `kk` |
+| `lock` | `lk` `lc` |
+| `modlog` | `ml` `log` |
+| `purge` | `pg` `clr` |
+| `slowmode` | `sm` `slow` |
+| `timeout` | `to` `tm` |
+| `unban` | `ub` `unb` |
+| `unlock` | `ul` `unl` |
+| `untimeout` | `ut` `unt` |
+| `warn` | `w` `wr` |
+| `warnings` | `ws` `wn` |
+| `avatar` | `av` `pfp` |
+| `background` | `bg` `wall` |
+| `bio` | `ab` `abt` `me` |
+| `emoji` | `em` `ej` `slt` |
+| `giveaway` | `gw` `gv` |
+| `help` | `h` `cmd` |
+| `info` | `i` `inf` |
+| `ping` | `p` `pong` |
+| `say` | `sy` `echo` |
+| `serverinfo` | `si` `sv` |
+| `stats` | `st` `sts` |
+| `stick` | `sk` `pin` |
+| `uptime` | `up` `upt` |
+| `userinfo` | `ui` `who` |
 
 A test keeps aliases short (≤4 chars), lowercase, unique, and free of collisions with command
-names, so adding one cannot silently shadow another command.
+names, and fails any command that ships fewer than two, so adding one cannot silently shadow another
+command.
 
 The prefix is stored per guild (`GuildConfig.prefix`) and changed with `/setprefix`; `/config view`
 shows it. Matching ignores case and leading spaces, so `K balance` works. A message that uses another

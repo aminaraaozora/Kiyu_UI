@@ -857,34 +857,48 @@ export async function fetchAvatarBuffer(url: string): Promise<Buffer | null> {
  * Render the card as an attachment. Returns `null` when the native canvas module cannot
  * load on this host, so callers can fall back to the text card.
  */
+/** Discord refuses anything above 8 MB on an unboosted guild, so stop short of it. */
+const MAX_ATTACHMENT_BYTES = 7_500_000;
+
+async function withTimeout<T>(work: Promise<T>, ms: number): Promise<T | null> {
+  return Promise.race([
+    work,
+    new Promise<null>((resolve) => {
+      setTimeout(() => resolve(null), ms).unref?.();
+    }),
+  ]);
+}
+
 export async function renderRankAttachment(
   input: RankImageInput,
-  options: { animated?: boolean; timeoutMs?: number } = {},
+  options: { animated?: boolean; timeoutMs?: number; maxBytes?: number } = {},
 ): Promise<AttachmentBuilder | null> {
   const started = Date.now();
   const timeoutMs = options.timeoutMs ?? 8000;
-  const render = options.animated ? renderRankAnimation(input) : renderRankCard(input);
+  const maxBytes = options.maxBytes ?? MAX_ATTACHMENT_BYTES;
+  const animated = options.animated ?? true;
 
   try {
     // A stuck decode must never leave the member with a typing indicator and no answer.
-    const buffer = await Promise.race([
-      render,
-      new Promise<null>((resolve) => {
-        setTimeout(() => resolve(null), timeoutMs).unref?.();
-      }),
-    ]);
-    if (!buffer) {
+    const gif = animated ? await withTimeout(renderRankAnimation(input), timeoutMs) : null;
+    if (gif && gif.length <= maxBytes) {
+      logger.debug({ variant: input.variant, bytes: gif.length, ms: Date.now() - started }, 'rank gif rendered');
+      return new AttachmentBuilder(gif, { name: 'card.gif' });
+    }
+    if (gif) {
       logger.warn(
-        { variant: input.variant, animated: options.animated, timeoutMs },
-        'rank image render timed out, falling back to the text card',
+        { variant: input.variant, bytes: gif.length, maxBytes },
+        'animated card too large for Discord, sending the static card',
       );
+    }
+
+    const png = await withTimeout(renderRankCard(input), timeoutMs);
+    if (!png) {
+      logger.warn({ variant: input.variant, animated, timeoutMs }, 'rank image render timed out, using the text card');
       return null;
     }
-    logger.debug(
-      { variant: input.variant, animated: options.animated, ms: Date.now() - started },
-      'rank image rendered',
-    );
-    return new AttachmentBuilder(buffer, { name: options.animated ? 'card.gif' : 'card.png' });
+    logger.debug({ variant: input.variant, bytes: png.length, ms: Date.now() - started }, 'rank card rendered');
+    return new AttachmentBuilder(png, { name: 'card.png' });
   } catch (err) {
     logger.warn(
       { err, variant: input.variant, ms: Date.now() - started },

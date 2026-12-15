@@ -90,7 +90,7 @@ export function buildHelpCard(
 export default {
   data: new SlashCommandBuilder().setName('help').setDescription('List Kiyu UI commands'),
   cooldownSeconds: 5,
-  aliases: ['h'],
+  aliases: ['h', 'cmd'],
   async execute(interaction) {
     await interaction.deferReply();
     const locale = await localeOf(interaction);

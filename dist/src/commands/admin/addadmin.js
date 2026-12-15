@@ -10,7 +10,8 @@ import { UserError } from '../../types/errors.js';
 export default {
     data: new SlashCommandBuilder().setName('add-admin').setDescription('Owner only: let a member run admin commands').setDefaultMemberPermissions(PermissionFlagsBits.Administrator).addUserOption((o)=>o.setName('user').setDescription('Member to promote').setRequired(true)),
     aliases: [
-        'aa'
+        'aa',
+        'ada'
     ],
     async execute (interaction) {
         if (!isBotOwner(interaction.user.id)) throw new UserError('admin.error.ownerOnly');

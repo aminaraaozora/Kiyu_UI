@@ -19,7 +19,8 @@ export default {
                 value: 'off'
             })).addChannelOption((o)=>o.setName('channel').setDescription('Target channel (required for "channel")').addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement))),
     aliases: [
-        'su'
+        'su',
+        'stp'
     ],
     async execute (interaction) {
         if (!await can(interaction, PermissionFlagsBits.ManageGuild)) throw new UserError('common.error.permission');

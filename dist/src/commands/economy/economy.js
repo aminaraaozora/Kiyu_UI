@@ -10,7 +10,8 @@ import { UserError } from '../../types/errors.js';
 export default {
     data: new SlashCommandBuilder().setName('economy').setDescription('Admin economy controls').setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild).addSubcommand((s)=>s.setName('set').setDescription('Set a member balance').addUserOption((o)=>o.setName('user').setDescription('Member').setRequired(true)).addIntegerOption((o)=>o.setName('amount').setDescription('New balance').setRequired(true).setMinValue(0))).addSubcommand((s)=>s.setName('add').setDescription('Add or remove kcoin').addUserOption((o)=>o.setName('user').setDescription('Member').setRequired(true)).addIntegerOption((o)=>o.setName('amount').setDescription('Delta (negative to remove)').setRequired(true))),
     aliases: [
-        'eco'
+        'eco',
+        'econ'
     ],
     async execute (interaction) {
         if (!await can(interaction, PermissionFlagsBits.ManageGuild)) throw new UserError('common.error.permission');

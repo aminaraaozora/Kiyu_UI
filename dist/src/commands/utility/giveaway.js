@@ -14,7 +14,8 @@ export default {
     data: new SlashCommandBuilder().setName('giveaway').setDescription('Create and run giveaways').setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild).addSubcommand((sub)=>sub.setName('create').setDescription('Start a giveaway').addStringOption((o)=>o.setName('prize').setDescription('What is being given away').setRequired(true).setMaxLength(200)).addStringOption((o)=>o.setName('duration').setDescription('e.g. 30m, 2h, 1d').setRequired(true)).addIntegerOption((o)=>o.setName('winners').setDescription('How many winners (default 1)').setMinValue(1).setMaxValue(20)).addChannelOption((o)=>o.setName('channel').setDescription('Channel to post in (default: here)').addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement))).addSubcommand((sub)=>sub.setName('end').setDescription('End a giveaway now').addStringOption((o)=>o.setName('id').setDescription('Giveaway message id or link id').setRequired(true))).addSubcommand((sub)=>sub.setName('reroll').setDescription('Draw new winners for an ended giveaway').addStringOption((o)=>o.setName('id').setDescription('Giveaway message id or link id').setRequired(true))).addSubcommand((sub)=>sub.setName('list').setDescription('List running giveaways')),
     cooldownSeconds: 5,
     aliases: [
-        'gw'
+        'gw',
+        'gv'
     ],
     async execute (interaction) {
         const locale = await localeOf(interaction);

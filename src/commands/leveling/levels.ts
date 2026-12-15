@@ -61,7 +61,7 @@ export default {
             .addUserOption((o) => o.setName('user').setDescription('Member').setRequired(true)),
         ),
     ),
-  aliases: ['lv'],
+  aliases: ['lv', 'lvs'],
   async execute(interaction) {
     const guildId = gid(interaction);
     const locale = await localeOf(interaction);

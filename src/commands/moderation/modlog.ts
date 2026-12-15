@@ -21,7 +21,7 @@ export default {
         .setRequired(true)
         .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement),
     ),
-  aliases: ['ml'],
+  aliases: ['ml', 'log'],
   async execute(interaction) {
     if (!(await can(interaction, PermissionFlagsBits.ManageGuild))) throw new UserError('common.error.permission');
     await interaction.deferReply();

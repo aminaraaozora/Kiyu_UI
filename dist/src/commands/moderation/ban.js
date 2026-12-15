@@ -7,7 +7,8 @@ export default {
     data: new SlashCommandBuilder().setName('ban').setDefaultMemberPermissions(PermissionFlagsBits.BanMembers).setDescription('Ban a member').addUserOption((o)=>o.setName('user').setDescription('Member').setRequired(true)).addStringOption((o)=>o.setName('reason').setDescription('Reason')).addIntegerOption((o)=>o.setName('delete_days').setDescription('Delete message history (days, 0-7)').setMinValue(0).setMaxValue(7)),
     cooldownSeconds: 3,
     aliases: [
-        'bn'
+        'bn',
+        'bam'
     ],
     async execute (interaction) {
         if (!await can(interaction, PermissionFlagsBits.BanMembers)) throw new UserError('common.error.permission');

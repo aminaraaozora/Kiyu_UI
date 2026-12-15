@@ -8,7 +8,8 @@ import { localeOf } from '../../core/cmdHelpers.js';
 export default {
     data: new SlashCommandBuilder().setName('uptime').setDescription('Show bot uptime'),
     aliases: [
-        'up'
+        'up',
+        'upt'
     ],
     async execute (interaction) {
         await interaction.deferReply();

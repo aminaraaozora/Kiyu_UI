@@ -30,7 +30,7 @@ export default {
     .addChannelOption((o) =>
       o.setName('channel').setDescription('Kênh đích (mặc định kênh hiện tại)').setRequired(false),
     ),
-  aliases: ['sy'],
+  aliases: ['sy', 'echo'],
   async execute(interaction) {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const locale = await localeOf(interaction);

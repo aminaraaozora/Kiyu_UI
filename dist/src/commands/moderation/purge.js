@@ -11,7 +11,8 @@ import { can } from '../../core/permissions.js';
 export default {
     data: new SlashCommandBuilder().setName('purge').setDescription('Bulk delete recent messages').setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages).addIntegerOption((o)=>o.setName('count').setDescription('How many messages (1-100)').setRequired(true).setMinValue(1).setMaxValue(100)),
     aliases: [
-        'pg'
+        'pg',
+        'clr'
     ],
     async execute (interaction) {
         if (!await can(interaction, PermissionFlagsBits.ManageMessages)) throw new UserError('common.error.permission');

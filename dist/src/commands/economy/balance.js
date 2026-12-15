@@ -7,7 +7,8 @@ export default {
     data: new SlashCommandBuilder().setName('balance').setDescription('Show a member kcoin balance').addUserOption((o)=>o.setName('user').setDescription('Member to inspect')),
     aliases: [
         'b',
-        'bal'
+        'bal',
+        'kc2'
     ],
     async execute (interaction) {
         await interaction.deferReply();

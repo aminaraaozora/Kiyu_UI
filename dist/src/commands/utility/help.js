@@ -111,7 +111,8 @@ export default {
     data: new SlashCommandBuilder().setName('help').setDescription('List Kiyu UI commands'),
     cooldownSeconds: 5,
     aliases: [
-        'h'
+        'h',
+        'cmd'
     ],
     async execute (interaction) {
         await interaction.deferReply();

@@ -18,7 +18,8 @@ export function lockTarget(interaction) {
 export default {
     data: new SlashCommandBuilder().setName('lock').setDescription('Lock the current channel').setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels).addStringOption((o)=>o.setName('reason').setDescription('Reason')),
     aliases: [
-        'lk'
+        'lk',
+        'lc'
     ],
     async execute (interaction) {
         if (!await can(interaction, PermissionFlagsBits.ManageChannels)) throw new UserError('common.error.permission');

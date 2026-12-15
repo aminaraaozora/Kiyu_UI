@@ -87,7 +87,7 @@ export default {
         ),
     )
     .addBooleanOption((o) => o.setName('reset').setDescription('Xoá ảnh nền đã đặt')),
-  aliases: ['bg'],
+  aliases: ['bg', 'wall'],
   async execute(interaction) {
     await interaction.deferReply();
     const locale = await localeOf(interaction);

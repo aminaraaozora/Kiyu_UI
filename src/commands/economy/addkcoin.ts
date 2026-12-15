@@ -27,7 +27,7 @@ export default {
     .addStringOption((o) =>
       o.setName('reason').setDescription('Why (optional)').setMaxLength(200).setRequired(false),
     ),
-  aliases: ['ak'],
+  aliases: ['ak', 'add'],
   async execute(interaction) {
     if (!(await can(interaction, PermissionFlagsBits.ManageGuild))) {
       throw new UserError('common.error.permission');

@@ -16,7 +16,7 @@ export default {
       o.setName('user_id').setDescription('User id to unban').setRequired(true),
     )
     .addStringOption((o) => o.setName('reason').setDescription('Reason')),
-  aliases: ['ub'],
+  aliases: ['ub', 'unb'],
   async execute(interaction) {
     if (!(await can(interaction, PermissionFlagsBits.BanMembers))) throw new UserError('common.error.permission');
     await interaction.deferReply();

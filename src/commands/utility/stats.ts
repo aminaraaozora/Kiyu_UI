@@ -11,7 +11,7 @@ import type { Command } from '../../types/index.js';
 export default {
   data: new SlashCommandBuilder().setName('stats').setDescription('Runtime and usage statistics'),
   cooldownSeconds: 10,
-  aliases: ['st'],
+  aliases: ['st', 'sts'],
   async execute(interaction) {
     await interaction.deferReply();
     const locale = await localeOf(interaction);

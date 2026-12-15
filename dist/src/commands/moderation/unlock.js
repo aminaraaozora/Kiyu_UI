@@ -11,7 +11,8 @@ import { can } from '../../core/permissions.js';
 export default {
     data: new SlashCommandBuilder().setName('unlock').setDescription('Unlock the current channel').setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels).addStringOption((o)=>o.setName('reason').setDescription('Reason')),
     aliases: [
-        'ul'
+        'ul',
+        'unl'
     ],
     async execute (interaction) {
         if (!await can(interaction, PermissionFlagsBits.ManageChannels)) throw new UserError('common.error.permission');

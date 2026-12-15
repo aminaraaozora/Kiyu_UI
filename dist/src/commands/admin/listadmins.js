@@ -10,7 +10,8 @@ import { UserError } from '../../types/errors.js';
 export default {
     data: new SlashCommandBuilder().setName('list-admins').setDescription('List members allowed to run admin commands').setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
     aliases: [
-        'la'
+        'la',
+        'lad'
     ],
     async execute (interaction) {
         if (!await can(interaction, PermissionFlagsBits.ManageGuild)) {

@@ -16,7 +16,7 @@ export default {
     .setDescription('Unlock the current channel')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
     .addStringOption((o) => o.setName('reason').setDescription('Reason')),
-  aliases: ['ul'],
+  aliases: ['ul', 'unl'],
   async execute(interaction) {
     if (!(await can(interaction, PermissionFlagsBits.ManageChannels))) throw new UserError('common.error.permission');
     await interaction.deferReply();

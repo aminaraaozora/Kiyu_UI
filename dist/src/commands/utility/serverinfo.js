@@ -7,7 +7,8 @@ import { guildOf, localeOf } from '../../core/cmdHelpers.js';
 export default {
     data: new SlashCommandBuilder().setName('serverinfo').setDescription('Show server information'),
     aliases: [
-        'si'
+        'si',
+        'sv'
     ],
     async execute (interaction) {
         await interaction.deferReply();

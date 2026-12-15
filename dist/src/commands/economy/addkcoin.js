@@ -11,7 +11,8 @@ import { UserError } from '../../types/errors.js';
 export default {
     data: new SlashCommandBuilder().setName('add-kcoin').setDescription('Give kcoin to a member').setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild).addUserOption((o)=>o.setName('user').setDescription('Member').setRequired(true)).addIntegerOption((o)=>o.setName('amount').setDescription('How much kcoin to add').setRequired(true).setMinValue(1).setMaxValue(LIMITS.maxBetCap)).addStringOption((o)=>o.setName('reason').setDescription('Why (optional)').setMaxLength(200).setRequired(false)),
     aliases: [
-        'ak'
+        'ak',
+        'add'
     ],
     async execute (interaction) {
         if (!await can(interaction, PermissionFlagsBits.ManageGuild)) {

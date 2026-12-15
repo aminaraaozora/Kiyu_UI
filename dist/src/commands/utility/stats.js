@@ -10,7 +10,8 @@ export default {
     data: new SlashCommandBuilder().setName('stats').setDescription('Runtime and usage statistics'),
     cooldownSeconds: 10,
     aliases: [
-        'st'
+        'st',
+        'sts'
     ],
     async execute (interaction) {
         await interaction.deferReply();

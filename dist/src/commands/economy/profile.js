@@ -13,9 +13,10 @@ import { gid, localeOf } from '../../core/cmdHelpers.js';
 const ROLE_LIMIT = 3;
 const ACCENT = `#${Colors.economy.toString(16).padStart(6, '0')}`;
 export default {
-    data: new SlashCommandBuilder().setName('profile').setDescription('Hồ sơ: cấp độ, kcoin, hoạt động và vai trò').addUserOption((o)=>o.setName('user').setDescription('Thành viên cần xem')).addBooleanOption((o)=>o.setName('animated').setDescription('Thanh XP chuyển màu (trả về GIF)')),
+    data: new SlashCommandBuilder().setName('profile').setDescription('Hồ sơ: cấp độ, kcoin, hoạt động và vai trò').addUserOption((o)=>o.setName('user').setDescription('Thành viên cần xem')),
     aliases: [
-        'pr'
+        'pr',
+        'pf'
     ],
     async execute (interaction) {
         await interaction.deferReply();
@@ -97,8 +98,6 @@ export default {
             footer: guildMember?.joinedTimestamp ? `${t(locale, 'card.joined')} ${timeAgo(guildMember.joinedTimestamp, locale)} · ${t(locale, 'card.wagered', {
                 amount: (economy?.totalWagered ?? 0).toLocaleString(locale)
             })}` : undefined
-        }, {
-            animated: interaction.options.getBoolean('animated') ?? false
         });
         if (!attachment) {
             await interaction.editReply(profileCard({

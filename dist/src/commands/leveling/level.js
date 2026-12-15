@@ -11,10 +11,11 @@ import { t } from '../../core/i18n.js';
 import { gid, localeOf } from '../../core/cmdHelpers.js';
 const ACCENT = `#${Colors.leveling.toString(16).padStart(6, '0')}`;
 export default {
-    data: new SlashCommandBuilder().setName('level').setDescription('Thẻ cấp độ: level, hạng, XP và tiến độ').addUserOption((o)=>o.setName('user').setDescription('Thành viên cần xem')).addBooleanOption((o)=>o.setName('animated').setDescription('Thanh XP chuyển màu (trả về GIF)')),
+    data: new SlashCommandBuilder().setName('level').setDescription('Thẻ cấp độ: level, hạng, XP và tiến độ').addUserOption((o)=>o.setName('user').setDescription('Thành viên cần xem')),
     aliases: [
         'r',
-        'rank'
+        'rank',
+        'lvl'
     ],
     async execute (interaction) {
         await interaction.deferReply();
@@ -22,7 +23,6 @@ export default {
         const locale = await localeOf(interaction);
         const target = interaction.options.getUser('user') ?? interaction.user;
         const guildMember = interaction.options.getMember('user') ?? interaction.member;
-        const animated = interaction.options.getBoolean('animated') ?? false;
         const avatarUrl = target.displayAvatarURL({
             extension: 'png',
             size: 256
@@ -84,8 +84,6 @@ export default {
             ],
             variant: 'level',
             badges
-        }, {
-            animated
         });
         if (!attachment) {
             await interaction.editReply(levelCard({
