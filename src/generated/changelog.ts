@@ -7,6 +7,7 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
+  { hash: '4f7621a', date: '2026-12-15', vi: "gif nhanh gap 2 lan, va co the ep day lai toan bo slash command", en: "paint the card once per gif, not once per frame" },
   { hash: '3989bf5', date: '2026-12-15', vi: "card luon la gif cau vong, them alias cho moi lenh", en: "rainbow GIF by default, two aliases per command" },
   { hash: '3ee6625', date: '2026-12-15', vi: "card khong bao gio im lang nua, va loi duoc ghi ro rang", en: "never leave a card command without an answer" },
   { hash: 'f418a3d', date: '2026-12-15', vi: "sua loi hien thi \"utility.emoji.title\" thay vi chu that", en: "flatten nested locale keys so /emoji and /bio stop printing raw keys" },
@@ -21,5 +22,4 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   { hash: '51c72aa', date: '2026-12-14', vi: "card xoay fan-out, nền ảnh 16:9 tự chọn, emoji dạng ảnh", en: "fanned card art with custom 16:9 backgrounds and image emoji" },
   { hash: 'b6b8b8b', date: '2026-12-14', vi: "cho git log chạy được khi panel chạy dưới user khác", en: "let git log run on panel checkouts owned by another user" },
   { hash: '02a2849', date: '2026-12-14', vi: "nền banner + thứ hạng server trên card, /info đọc changelog trực tiếp", en: "banner backdrop and server standing on the card, live /info changelog" },
-  { hash: '85f273a', date: '2026-12-14', vi: "một ảnh canvas duy nhất, không embed", en: "one canvas image per profile, no embed around it" },
 ];

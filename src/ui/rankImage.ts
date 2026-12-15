@@ -109,9 +109,9 @@ const FONT_DIR = resolve(process.cwd(), 'assets', 'fonts');
 const FONT_FAMILY = '"Kiyu Pixel", "Be Vietnam Pro", "Kiyu Emoji"';
 const PIXEL_FONT = 'Kiyu Pixel';
 const EMOJI_FONT = 'Kiyu Emoji';
-const ANIMATION_FRAMES = 8;
-/** Slower travel: a full hue cycle takes about 1.6 seconds. */
-const ANIMATION_DELAY_MS = 200;
+const ANIMATION_FRAMES = 16;
+/** Sixteen steps of 22.5 degrees: a full hue cycle takes about four seconds without stepping. */
+const ANIMATION_DELAY_MS = 260;
 
 let fontsReady = false;
 
@@ -916,7 +916,7 @@ export async function renderRankAttachment(
 ): Promise<AttachmentBuilder | null> {
   const started = Date.now();
   const timeoutMs = options.timeoutMs ?? 8000;
-  const gifTimeoutMs = options.gifTimeoutMs ?? 3000;
+  const gifTimeoutMs = options.gifTimeoutMs ?? 4000;
   const maxBytes = options.maxBytes ?? MAX_ATTACHMENT_BYTES;
   const animated = options.animated ?? true;
 
