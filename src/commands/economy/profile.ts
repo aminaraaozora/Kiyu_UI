@@ -47,9 +47,10 @@ export default {
       avatar: await fetchAvatarBuffer(target.displayAvatarURL({ extension: 'png', size: 256 })),
       badge: await fetchAvatarBuffer(interaction.guild?.iconURL?.({ extension: 'png', size: 128 }) ?? ''),
       background:
-        (await getCardBackground(target.id)) ??
+        (await getCardBackground(target.id, 'profile')) ??
         (target.banner ? await fetchAvatarBuffer(target.bannerURL({ size: 1024 }) ?? '') : null),
-      badges: await emojiImages(8),
+      variant: 'profile',
+      badges: await emojiImages(9),
       level: level.level,
       rank: level.rank,
       intoLevel: level.intoLevel,

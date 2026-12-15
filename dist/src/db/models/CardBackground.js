@@ -6,13 +6,11 @@ const CardBackgroundSchema = new Schema({
         required: true,
         unique: true
     },
-    image: {
-        type: String,
-        required: true
+    level: {
+        type: String
     },
-    sourceUrl: {
-        type: String,
-        required: true
+    profile: {
+        type: String
     }
 }, {
     timestamps: true

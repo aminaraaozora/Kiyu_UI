@@ -14,7 +14,7 @@ vi.mock('../../src/db/repositories/guildConfigRepo.js', () => ({
   invalidateConfig: () => undefined,
 }));
 
-function interaction(options: { url?: string; reset?: boolean; file?: { url: string; contentType: string } }) {
+function interaction(options: { url?: string; reset?: boolean; card?: string; file?: { url: string; contentType: string } }) {
   const edited: { components?: unknown[]; files?: unknown[] }[] = [];
   return {
     edited,
@@ -26,7 +26,11 @@ function interaction(options: { url?: string; reset?: boolean; file?: { url: str
       guildId: 'g1',
       user: { id: 'u1' },
       options: {
-        getString: (name: string) => (name === 'url' ? (options.url ?? null) : null),
+        getString: (name: string) => {
+          if (name === 'url') return options.url ?? null;
+          if (name === 'card') return options.card ?? null;
+          return null;
+        },
         getBoolean: (name: string) => (name === 'reset' ? (options.reset ?? null) : null),
         getAttachment: (name: string) => (name === 'file' ? (options.file ?? null) : null),
       },
@@ -47,8 +51,9 @@ describe('/background', () => {
 
     await command.execute(handler as never);
 
-    expect(setBackground).toHaveBeenCalledTimes(1);
-    const [, image] = setBackground.mock.calls[0] as unknown as [string, Buffer];
+    expect(setBackground).toHaveBeenCalledTimes(2);
+    const [, slot, image] = setBackground.mock.calls[0] as unknown as [string, string, Buffer];
+    expect(['level', 'profile']).toContain(slot);
     expect(image.subarray(1, 4).toString()).toBe('PNG');
     expect(edited[0]?.files).toHaveLength(1);
     expect(JSON.stringify(edited[0])).not.toContain('"embeds"');
@@ -76,8 +81,33 @@ describe('/background', () => {
 
     await command.execute(handler as never);
 
-    expect(setBackground).toHaveBeenCalledTimes(1);
+    expect(setBackground).toHaveBeenCalledTimes(2);
     expect(edited[0]?.files).toHaveLength(1);
+  });
+
+  it('only touches the requested card slot', async () => {
+    setBackground.mockClear();
+    vi.stubGlobal('fetch', async () => new Response(PNG_1PX, { headers: { 'content-type': 'image/png' } }));
+    const command = (await import('../../src/commands/utility/background.js')).default;
+    const { handler } = interaction({ url: 'https://example.com/art.png', card: 'profile' });
+
+    await command.execute(handler as never);
+
+    expect(setBackground).toHaveBeenCalledTimes(1);
+    expect((setBackground.mock.calls[0] as unknown as [string, string])[1]).toBe('profile');
+  });
+
+  it('warns when the source ratio does not match the card', async () => {
+    setBackground.mockClear();
+    // 1x1 PNG against the 2:1 level card.
+    vi.stubGlobal('fetch', async () => new Response(PNG_1PX, { headers: { 'content-type': 'image/png' } }));
+    const command = (await import('../../src/commands/utility/background.js')).default;
+    const { handler, edited } = interaction({ url: 'https://example.com/art.png', card: 'level' });
+
+    await command.execute(handler as never);
+
+    const text = JSON.stringify(edited[0]);
+    expect(text).toContain('lệch tỉ lệ');
   });
 
   it('rejects a non-image attachment', async () => {
@@ -100,6 +130,6 @@ describe('/background', () => {
 
     await command.execute(handler as never);
 
-    expect(clearBackground).toHaveBeenCalledWith('u1');
+    expect(clearBackground).toHaveBeenCalledWith('u1', undefined);
   });
 });

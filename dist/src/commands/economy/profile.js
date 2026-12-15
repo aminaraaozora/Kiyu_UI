@@ -41,10 +41,11 @@ export default {
                 extension: 'png',
                 size: 128
             }) ?? ''),
-            background: await getCardBackground(target.id) ?? (target.banner ? await fetchAvatarBuffer(target.bannerURL({
+            background: await getCardBackground(target.id, 'profile') ?? (target.banner ? await fetchAvatarBuffer(target.bannerURL({
                 size: 1024
             }) ?? '') : null),
-            badges: await emojiImages(8),
+            variant: 'profile',
+            badges: await emojiImages(9),
             level: level.level,
             rank: level.rank,
             intoLevel: level.intoLevel,

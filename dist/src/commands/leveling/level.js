@@ -33,7 +33,7 @@ export default {
                 extension: 'png',
                 size: 128
             }) ?? ''),
-            background: await getCardBackground(target.id) ?? (target.banner ? await fetchAvatarBuffer(target.bannerURL({
+            background: await getCardBackground(target.id, 'level') ?? (target.banner ? await fetchAvatarBuffer(target.bannerURL({
                 size: 1024
             }) ?? '') : null),
             level: info.level,
@@ -66,6 +66,7 @@ export default {
                     value: guildMember?.joinedTimestamp ? timeAgo(guildMember.joinedTimestamp, locale) : '—'
                 }
             ],
+            variant: 'level',
             badges: await emojiImages(8)
         });
         if (!attachment) {

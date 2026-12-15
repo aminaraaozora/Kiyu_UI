@@ -292,22 +292,24 @@ k help
 
 #### Canvas cards for `/level` and `/profile`
 
-Both commands answer with a single 1280x720 (16:9) PNG and nothing else: no embed, no text card, no
-cards stacked behind it. The arrangement follows the reference art:
+Each command answers with a single PNG and nothing else: no embed, no text card, no cards stacked
+behind it. The two cards are different shapes on purpose, matching the reference bot: `/level` is a
+wide 1024x512 card, `/profile` is a square 600x600 card.
 
-- `lvl N` top-left, `#rank` top-right.
-- Avatar as a rounded square with a white frame on the left, the rep/activity pill under it.
-- Guild icon, display name and `@handle` beside the avatar.
-- A full-width XP bar with the `xp` chip and the numbers inside it, `barLabel` on the left and the
-  next-role hint on the right.
-- Icon rows (`Global XP`, `Chat Activity`, kcoin, join date) with values in a right column, role chips
-  further right, and a row of custom emoji along the bottom right.
+Both share the same arrangement: `lvl N` top-left, `#rank` top-right, a rounded-square avatar with a
+white frame, the guild icon + display name + `@handle`, an XP bar with the `xp` chip and the numbers
+inside it, a label and next-role hint under the bar, icon rows with values in a right column, and a
+row of custom emoji. `/level` puts the pill under the avatar; `/profile` puts it beside the bar and
+stacks its emoji 3x3.
 
-`/level` shows level, XP and join date; `/profile` adds kcoin, roles and the emoji row.
+Without member art the card draws a faceted low-poly wash (`src/ui/lowPoly.ts`) in the command accent,
+so it still looks like the reference instead of a flat gradient.
 
-Art comes from `/background file:<attachment>` or `/background url:<link>`, which fetches the image,
-crops it to 16:9 and stores it as base64 per user in Mongo (`CardBackground`) — base64 rather than a
-BSON Binary so a lean read always returns something the renderer can decode.
+Art comes from `/background file:<attachment>` (or `url:`), which crops the image to the target card
+ratio and stores it per user **per card** in Mongo (`CardBackground`): `level` and `profile` keep
+separate images because their ratios differ. `card:` picks the slot (default both) and `reset:true`
+clears it. When the source ratio is more than 12% away from the card ratio the reply adds a warning,
+since the crop will cut part of the image.
 
 Emoji on the card are **images**, not glyphs: `src/ui/emojiImages.ts` pulls each application emoji as
 a PNG from the Discord CDN and caches it, so the badge row renders on hosts whose Skia build has no

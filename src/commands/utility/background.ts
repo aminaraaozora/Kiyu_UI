@@ -5,10 +5,20 @@ import { normalizeBackground } from '../../ui/rankImage.js';
 import { Colors } from '../../ui/theme.js';
 import { t } from '../../core/i18n.js';
 import { localeOf } from '../../core/cmdHelpers.js';
-import { clearCardBackground, setCardBackground } from '../../db/repositories/cardBackgroundRepo.js';
+import {
+  clearCardBackground,
+  setCardBackground,
+  type CardSlot,
+} from '../../db/repositories/cardBackgroundRepo.js';
 import type { Command } from '../../types/index.js';
 
 const MAX_BYTES = 8 * 1024 * 1024;
+/** Level card is 2:1, profile card is 1:1; anything further off gets a warning. */
+const TARGET: Record<CardSlot, { width: number; height: number }> = {
+  level: { width: 1600, height: 800 },
+  profile: { width: 1200, height: 1200 },
+};
+const TOLERANCE = 0.12;
 
 async function download(url: string): Promise<Buffer> {
   const parsed = new URL(url);
@@ -25,12 +35,45 @@ async function download(url: string): Promise<Buffer> {
   return buffer;
 }
 
+/** PNG/JPEG/GIF header sizes, enough to warn about a mismatch before cropping. */
+function imageSize(buffer: Buffer): { width: number; height: number } | null {
+  if (buffer.subarray(1, 4).toString() === 'PNG') {
+    return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
+  }
+  if (buffer[0] === 0xff && buffer[1] === 0xd8) {
+    let offset = 2;
+    while (offset + 9 < buffer.length) {
+      if (buffer[offset] !== 0xff) {
+        offset += 1;
+        continue;
+      }
+      const marker = buffer[offset + 1]!;
+      const length = buffer.readUInt16BE(offset + 2);
+      if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+        return { height: buffer.readUInt16BE(offset + 5), width: buffer.readUInt16BE(offset + 7) };
+      }
+      offset += 2 + length;
+    }
+  }
+  return null;
+}
+
 export default {
   data: new SlashCommandBuilder()
     .setName('background')
-    .setDescription('Đặt ảnh nền cho card /level và /profile (tự cắt 16:9)')
+    .setDescription('Đặt ảnh nền riêng cho card /level (2:1) và /profile (1:1)')
     .addAttachmentOption((o) => o.setName('file').setDescription('Ảnh đính kèm (png/jpg/webp)'))
     .addStringOption((o) => o.setName('url').setDescription('Hoặc link ảnh (http/https)'))
+    .addStringOption((o) =>
+      o
+        .setName('card')
+        .setDescription('Áp cho card nào (mặc định cả hai)')
+        .addChoices(
+          { name: 'level (2:1)', value: 'level' },
+          { name: 'profile (1:1)', value: 'profile' },
+          { name: 'cả hai', value: 'both' },
+        ),
+    )
     .addBooleanOption((o) => o.setName('reset').setDescription('Xoá ảnh nền đã đặt')),
   aliases: ['bg'],
   async execute(interaction) {
@@ -39,11 +82,12 @@ export default {
     const reset = interaction.options.getBoolean('reset') ?? false;
     const file = interaction.options.getAttachment('file');
     const url = interaction.options.getString('url');
-
+    const choice = interaction.options.getString('card') ?? 'both';
+    const slots: CardSlot[] = choice === 'both' ? ['level', 'profile'] : [choice as CardSlot];
     const title = `${emo('star')} ${t(locale, 'utility.background.title')}`;
 
     if (reset) {
-      const removed = await clearCardBackground(interaction.user.id);
+      const removed = await clearCardBackground(interaction.user.id, choice === 'both' ? undefined : slots[0]);
       await interaction.editReply(
         card({
           title,
@@ -64,11 +108,38 @@ export default {
     try {
       if (file && file.contentType && !file.contentType.startsWith('image/')) throw new Error('not-an-image');
       const source = file?.url ?? url!;
-      const image = await normalizeBackground(await download(source));
-      await setCardBackground(interaction.user.id, image, source);
+      const raw = await download(source);
+      const size = imageSize(raw);
+
+      const lines: string[] = [];
+      let preview: Buffer | null = null;
+      for (const slot of slots) {
+        const target = TARGET[slot];
+        const image = await normalizeBackground(raw, target.width, target.height);
+        await setCardBackground(interaction.user.id, slot, image);
+        preview = image;
+        lines.push(t(locale, 'utility.background.saved', { card: slot, width: target.width, height: target.height }));
+
+        if (size && size.width > 0 && size.height > 0) {
+          const actual = size.width / size.height;
+          const wanted = target.width / target.height;
+          if (Math.abs(actual - wanted) / wanted > TOLERANCE) {
+            lines.push(
+              t(locale, 'utility.background.ratio', {
+                card: slot,
+                width: size.width,
+                height: size.height,
+                actual: actual.toFixed(2),
+                wanted: wanted.toFixed(2),
+              }),
+            );
+          }
+        }
+      }
+
       await interaction.editReply({
-        ...card({ title, color: Colors.leveling, lines: [t(locale, 'utility.background.saved')] }),
-        files: [new AttachmentBuilder(image, { name: 'background.png' })],
+        ...card({ title, color: Colors.leveling, lines }),
+        files: preview ? [new AttachmentBuilder(preview, { name: 'background.png' })] : [],
       });
     } catch (err) {
       const reason = err instanceof Error ? err.message : 'unknown';
