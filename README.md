@@ -299,12 +299,17 @@ behind it. The two cards are different shapes on purpose: `/level` is a wide 102
 Both share the same arrangement: `Level N` top-left, `#rank` top-right, a rounded-square avatar with a
 white frame, the display name and `@handle`, a rainbow XP bar with the `xp` chip and the numbers inside
 it, a label and next-role hint under the bar, icon rows with values in a right column, and a row of
-custom emoji. `/level` puts the pill under the avatar and shows the **server** name; `/profile` puts
-the pill beside the bar, shows the **account** name and stacks its emoji 3x3. The server icon sits in a
+custom emoji. `/level` puts the pill under the avatar and titles the card with the member's **server nickname**
+(`guildMember.displayName`, so "Tích cực 5k/1 ngày" shows as-is); `/profile` puts the pill beside the
+bar, uses the **account** name and stacks its emoji 3x3. The server icon sits in a
 free corner of the card with its name, rather than as a small badge squeezed in front of the name.
 
 `/level` and `/profile` accept `animated:true`, which returns the same card as a looping GIF with the
-rainbow bar's hue travelling across it (`renderRankAnimation`). Without it you get a still PNG.
+rainbow bar's hue travelling across it (`renderRankAnimation`, 12 frames, 160 ms each — a slow two
+second sweep rather than a flicker). Without it you get a still PNG.
+
+`/bio text:<...>` (aliases `ab`, `abt`, `me`) stores one line per member and `/profile` prints it under
+a `Tiểu sử` heading, wrapped to two lines.
 
 Without member art the card draws a faceted low-poly wash (`src/ui/lowPoly.ts`) in the command accent,
 so it still looks like the reference instead of a flat gradient.

@@ -27,6 +27,7 @@ export const DEFAULT_MEMBER: MemberShape = {
     gamesPlayed: 0,
   },
   leveling: { xp: 0, level: 0, lastXpAt: null, messages: 0 },
+  bio: '',
 };
 
 export async function getMember(
@@ -207,4 +208,9 @@ export async function adminAddBalance(
     { upsert: true, new: true, setDefaultsOnInsert: true },
   ).lean<MemberShape>().exec();
   return doc?.economy.balance ?? 0;
+}
+
+/** Profile bio: one short line per member, empty string clears it. */
+export async function setBio(guildId: string, userId: string, bio: string): Promise<void> {
+  await MemberModel.updateOne({ guildId, userId }, { $set: { bio } }, { upsert: true }).exec();
 }

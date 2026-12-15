@@ -88,14 +88,20 @@ bot and `deploy-commands.ts` stop at `assertRuntimeEnv()`, so command loading ca
 - `interaction.member` may be an API payload; cast to `GuildMember` in helpers.
 - Money paths must stay atomic (`$inc` + balance guard in `findOneAndUpdate`). Never read-modify-write
   a balance outside a transaction/repository helper.
-- Scope gate: no `EmbedBuilder`, no HTTP server/dashboard, no prefix parsing, no forbidden gameplay
-  commands. Tests enforce this.
+- Scope gate: no `EmbedBuilder`, no HTTP server/dashboard, no forbidden gameplay commands. Prefix
+  commands are supported. Tests enforce the embed/dashboard gates.
+- Command registration compares names **and** option signatures (`planSync` in `src/core/commandSync.ts`),
+  so adding an option to an existing command re-registers it on boot; no manual deploy step.
 - Build uses **swc** (`swc src scripts -d dist --strip-leading-paths`, config in `.swcrc`) so it stays
   under ~150 MB RSS — `tsc` needs ~600 MB and OOMs on hosting panels. `npm run typecheck` still runs
   `tsc --noEmit`; run it before committing. Emit is flat: `dist/index.js`, `dist/commands/...`.
 - Commands and events load from `src/generated/registry.ts`, produced by `npm run gen:registry`
   (`build`, `bundle` and `dev` run it first). The registry is committed; `tests/core/registry.test.ts`
   fails if it drifts from the folders.
+- **Every new command ships with prefix aliases** (`aliases: [...]` in the same file): at most 4
+  characters, lowercase, unique across the registry, never equal to another command's name.
+  `tests/core/aliases.test.ts` fails otherwise. Pick the obvious short form first (`bio` -> `ab`,
+  `abt`, `me`), so `k abt` works right after the idea lands instead of a later cleanup pass.
 - Prefix commands (`k balance`) reuse the slash handlers through `src/core/prefix.ts`:
   `parsePrefix` → `resolveOptions` → `PrefixInteraction` (a message-backed shim for
   deferReply/editReply/reply). New commands need no extra work to support the prefix.

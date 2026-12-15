@@ -85,6 +85,9 @@ export interface RankImageInput {
   variant?: 'level' | 'profile';
   /** Hue offset in degrees for the rainbow bar; the animation steps this. */
   barPhase?: number;
+  /** One or two lines of bio, shown on the square profile card. */
+  bio?: string;
+  bioLabel?: string;
 }
 
 const CARD_R = 28;
@@ -93,7 +96,8 @@ const FONT_DIR = resolve(process.cwd(), 'assets', 'fonts');
 const FONT_FAMILY = '"Kiyu Pixel", "Be Vietnam Pro"';
 const PIXEL_FONT = 'Kiyu Pixel';
 const ANIMATION_FRAMES = 12;
-const ANIMATION_DELAY_MS = 70;
+/** Slower travel: a full hue cycle takes about two seconds. */
+const ANIMATION_DELAY_MS = 160;
 
 let fontsReady = false;
 
@@ -161,6 +165,31 @@ function truncate(ctx: SKRSContext2D, text: string, maxWidth: number): string {
   let out = text;
   while (out.length > 1 && ctx.measureText(`${out}…`).width > maxWidth) out = out.slice(0, -1);
   return `${out}…`;
+}
+
+/** Greedy word wrap, capped to `maxLines` with an ellipsis on the last one. */
+function wrapText(ctx: SKRSContext2D, text: string, maxWidth: number, maxLines: number): string[] {
+  const words = text.split(/\s+/).filter(Boolean);
+  const lines: string[] = [];
+  let current = '';
+
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (ctx.measureText(candidate).width <= maxWidth || !current) {
+      current = candidate;
+      continue;
+    }
+    lines.push(current);
+    current = word;
+    if (lines.length === maxLines) break;
+  }
+  if (lines.length < maxLines && current) lines.push(current);
+
+  if (lines.length === maxLines) {
+    const consumed = lines.join(' ').split(/\s+/).length;
+    if (consumed < words.length) lines[maxLines - 1] = `${truncate(ctx, `${lines[maxLines - 1]} …`, maxWidth)}`;
+  }
+  return lines;
 }
 
 /** Vector glyphs, used for the stat rows because emoji fonts are not guaranteed. */
@@ -344,13 +373,13 @@ const PROFILE_METRICS: CardMetrics = {
   level: { x: 26, y: 66, size: 34 },
   rank: { x: 574, y: 64, size: 30 },
   avatar: { x: 26, y: 118, size: 104, radius: 22 },
-  server: { x: 26, y: 468, size: 64 },
+  server: { x: 398, y: 512, size: 56 },
   name: { x: 148, y: 172, size: 28 },
   handle: { y: 200, size: 16 },
   bar: { x: 26, y: 248, w: 288, h: 34 },
   label: { y: 310, size: 18 },
   caption: { size: 15, right: 574 },
-  row: { startY: 352, gap: 40, icon: 28, labelSize: 17, valueX: 300 },
+  row: { startY: 348, gap: 36, icon: 28, labelSize: 16, valueX: 300 },
   pillBesideBar: true,
   emoji: { x: 396, y: 336, size: 42, gap: 14, columns: 3, align: 'left' },
   footer: { x: 26, y: 584, size: 14 },
@@ -499,6 +528,21 @@ function paintCard(ctx: SKRSContext2D, input: RankImageInput, art: LoadedCardArt
     ctx.fillStyle = '#ffffff';
     ctx.fillText(truncate(ctx, row.value, 240), m.row.valueX, y + 1);
   });
+
+  const bio = input.bio ? plain(input.bio).trim() : '';
+  if (bio && input.variant === 'profile') {
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = `400 17px ${FONT_FAMILY}`;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+    ctx.fillText(plain(input.bioLabel ?? 'About'), barX, 456);
+
+    ctx.font = `400 15px ${FONT_FAMILY}`;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.68)';
+    wrapText(ctx, bio, 330, 2).forEach((line, index) => {
+      ctx.fillText(line, barX, 482 + index * 22);
+    });
+  }
 
   // Server identity sits in the free area instead of a badge squeezed before the name.
   if (art.serverIcon) {

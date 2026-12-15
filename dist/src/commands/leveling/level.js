@@ -24,7 +24,8 @@ export default {
         const animated = interaction.options.getBoolean('animated') ?? false;
         const info = await rankInfo(guildId, target.id);
         const attachment = await renderRankAttachment({
-            displayName: interaction.guild?.name ?? target.displayName,
+            // Server nickname, not the guild name: "Tich cuc 5k/1 ngay" style.
+            displayName: guildMember?.displayName ?? target.displayName,
             handle: target.username,
             avatar: await fetchAvatarBuffer(target.displayAvatarURL({
                 extension: 'png',

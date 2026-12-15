@@ -18,6 +18,8 @@ export interface MemberShape {
     lastXpAt: Date | null;
     messages: number;
   };
+  /** Free-form line shown on the profile card. */
+  bio: string;
 }
 
 const MemberSchema = new Schema(
@@ -38,6 +40,7 @@ const MemberSchema = new Schema(
       lastXpAt: { type: Date, default: null },
       messages: { type: Number, default: 0 },
     },
+    bio: { type: String, default: '', maxlength: 160 },
   },
   { timestamps: true },
 );

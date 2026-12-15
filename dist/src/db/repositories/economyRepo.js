@@ -17,7 +17,8 @@ export const DEFAULT_MEMBER = {
         level: 0,
         lastXpAt: null,
         messages: 0
-    }
+    },
+    bio: ''
 };
 export async function getMember(guildId, userId, model = defaultModel()) {
     return model.findOne({
@@ -185,4 +186,16 @@ export async function adminAddBalance(guildId, userId, delta) {
         setDefaultsOnInsert: true
     }).lean().exec();
     return doc?.economy.balance ?? 0;
+}
+/** Profile bio: one short line per member, empty string clears it. */ export async function setBio(guildId, userId, bio) {
+    await MemberModel.updateOne({
+        guildId,
+        userId
+    }, {
+        $set: {
+            bio
+        }
+    }, {
+        upsert: true
+    }).exec();
 }

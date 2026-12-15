@@ -36,7 +36,7 @@ const FONT_DIR = resolve(process.cwd(), 'assets', 'fonts');
 /** Silkscreen gives the Minecraft look; Be Vietnam Pro covers the glyphs it lacks. */ const FONT_FAMILY = '"Kiyu Pixel", "Be Vietnam Pro"';
 const PIXEL_FONT = 'Kiyu Pixel';
 const ANIMATION_FRAMES = 12;
-const ANIMATION_DELAY_MS = 70;
+/** Slower travel: a full hue cycle takes about two seconds. */ const ANIMATION_DELAY_MS = 160;
 let fontsReady = false;
 function ensureFonts(canvasModule) {
     if (fontsReady) return;
@@ -89,6 +89,27 @@ function truncate(ctx, text, maxWidth) {
     let out = text;
     while(out.length > 1 && ctx.measureText(`${out}…`).width > maxWidth)out = out.slice(0, -1);
     return `${out}…`;
+}
+/** Greedy word wrap, capped to `maxLines` with an ellipsis on the last one. */ function wrapText(ctx, text, maxWidth, maxLines) {
+    const words = text.split(/\s+/).filter(Boolean);
+    const lines = [];
+    let current = '';
+    for (const word of words){
+        const candidate = current ? `${current} ${word}` : word;
+        if (ctx.measureText(candidate).width <= maxWidth || !current) {
+            current = candidate;
+            continue;
+        }
+        lines.push(current);
+        current = word;
+        if (lines.length === maxLines) break;
+    }
+    if (lines.length < maxLines && current) lines.push(current);
+    if (lines.length === maxLines) {
+        const consumed = lines.join(' ').split(/\s+/).length;
+        if (consumed < words.length) lines[maxLines - 1] = `${truncate(ctx, `${lines[maxLines - 1]} …`, maxWidth)}`;
+    }
+    return lines;
 }
 /** Vector glyphs, used for the stat rows because emoji fonts are not guaranteed. */ function drawIcon(ctx, icon, cx, cy, color) {
     ctx.save();
@@ -304,9 +325,9 @@ const PROFILE_METRICS = {
         radius: 22
     },
     server: {
-        x: 26,
-        y: 468,
-        size: 64
+        x: 398,
+        y: 512,
+        size: 56
     },
     name: {
         x: 148,
@@ -332,10 +353,10 @@ const PROFILE_METRICS = {
         right: 574
     },
     row: {
-        startY: 352,
-        gap: 40,
+        startY: 348,
+        gap: 36,
         icon: 28,
-        labelSize: 17,
+        labelSize: 16,
         valueX: 300
     },
     pillBesideBar: true,
@@ -465,6 +486,19 @@ function paintCard(ctx, input, art, m) {
         ctx.fillStyle = '#ffffff';
         ctx.fillText(truncate(ctx, row.value, 240), m.row.valueX, y + 1);
     });
+    const bio = input.bio ? plain(input.bio).trim() : '';
+    if (bio && input.variant === 'profile') {
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.font = `400 17px ${FONT_FAMILY}`;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.fillText(plain(input.bioLabel ?? 'About'), barX, 456);
+        ctx.font = `400 15px ${FONT_FAMILY}`;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.68)';
+        wrapText(ctx, bio, 330, 2).forEach((line, index)=>{
+            ctx.fillText(line, barX, 482 + index * 22);
+        });
+    }
     // Server identity sits in the free area instead of a badge squeezed before the name.
     if (art.serverIcon) {
         fillRounded(ctx, m.server.x - 4, m.server.y - 4, m.server.size + 8, m.server.size + 8, 22, 'rgba(255, 255, 255, 0.9)');

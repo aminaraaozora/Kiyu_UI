@@ -52,6 +52,8 @@ export default {
         (await getCardBackground(target.id, 'profile')) ??
         (target.banner ? await fetchAvatarBuffer(target.bannerURL({ size: 1024 }) ?? '') : null),
       variant: 'profile',
+      bio: (await getMember(guildId, target.id))?.bio ?? '',
+      bioLabel: t(locale, 'card.about'),
       badges: await emojiImages(9),
       level: level.level,
       rank: level.rank,
