@@ -7,6 +7,8 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
+  { hash: 'e01a39c', date: '2026-12-16', vi: "pill dang icon + so, va GIF nhe hon nhieu", en: "encode only the bar strip after the first frame" },
+  { hash: '4f56c2a', date: '2026-12-16', vi: "dua so tin nhan xuong goc trai duoi", en: "park the message-count chip in the bottom-left corner" },
   { hash: 'c173a1a', date: '2026-12-16', vi: "thanh cau vong chay nhanh hon va min hon", en: "faster, finer rainbow sweep" },
   { hash: '077f5a8', date: '2026-12-16', vi: "them dithering 4x4 cho thanh rainbow", en: "dither the bar into the hue ramp" },
   { hash: 'e26d1de', date: '2026-12-16', vi: "danh han 128 mau cho cau vong, het bi chia khoi", en: "give the rainbow half the gif palette" },
@@ -20,6 +22,4 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   { hash: '1c0677d', date: '2026-12-15', vi: "cho phep emoji unicode tren card, tu dong tao 10 emoji tuy chinh", en: "unicode emoji on cards, self-setup 10 custom emojis" },
   { hash: '5f32b01', date: '2026-12-15', vi: "tieu su cho profile, ten level lay nickname server, rainbow cham hon", en: "bio line, server nickname on level card, slower rainbow" },
   { hash: '355b3b6', date: '2026-12-15', vi: "banner lên cấp, font Minecraft, thanh XP rainbow (GIF), sửa /background", en: "level-up banner, pixel font, rainbow GIF bar, per-card art fix" },
-  { hash: '86b81b1', date: '2026-12-15', vi: "card level hình chữ nhật, profile hình vuông, nền riêng từng card", en: "wide level card, square profile card, per-card backgrounds" },
-  { hash: '92822f1', date: '2026-12-15', vi: "mỗi lệnh trả về 1 card 16:9, sắp xếp theo Tatsu", en: "one 16:9 card per command, Tatsu arrangement" },
 ];

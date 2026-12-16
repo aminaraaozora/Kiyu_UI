@@ -2,6 +2,7 @@ import { readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { AttachmentBuilder } from 'discord.js';
 import * as gifencNamespace from 'gifenc';
+import { encodeGif } from './gifWriter.js';
 import { logger } from '../core/logger.js';
 import { drawLowPoly } from './lowPoly.js';
 import { plain, verbatim } from './plainText.js';
@@ -15,7 +16,6 @@ import { emojiImageById } from './emojiImages.js';
     const fallback = typeof namespace.default === 'object' ? namespace.default : {};
     const pick = (key)=>namespace[key] ?? fallback[key];
     return {
-        GIFEncoder: pick('GIFEncoder'),
         quantize: pick('quantize'),
         applyPalette: pick('applyPalette')
     };
@@ -71,12 +71,12 @@ const EMOJI_FONT = 'Kiyu Emoji';
 /**
  * Ordered dithering on the bar only: neighbouring pixels pick slightly different ramp
  * entries, so the eye averages the leftover hue step away instead of seeing a band.
- */ function ditherBar(data, width, bar) {
+ */ function dither(data, stride, rect, originX = rect.left, originY = rect.top) {
     const amplitude = 9;
-    for(let y = bar.y; y < bar.y + bar.h; y += 1){
-        for(let x = bar.x; x < bar.x + bar.w; x += 1){
-            const offset = BAYER[y % 4][x % 4] * amplitude;
-            const at = (y * width + x) * 4;
+    for(let y = 0; y < rect.height; y += 1){
+        for(let x = 0; x < rect.width; x += 1){
+            const offset = BAYER[(originY + y) % 4][(originX + x) % 4] * amplitude;
+            const at = ((rect.top + y) * stride + rect.left + x) * 4;
             for(let channel = 0; channel < 3; channel += 1){
                 data[at + channel] = Math.max(0, Math.min(255, (data[at + channel] ?? 0) + offset));
             }
@@ -123,6 +123,7 @@ const EMOJI_FONT = 'Kiyu Emoji';
     }
     return ramp;
 }
+/** Room for the bar's drop shadow, which paints a few pixels outside the bar box. */ const BAR_PADDING = 8;
 const ANIMATION_FRAMES = 24;
 /** 15 degrees per step at 80 ms: a full hue cycle in 1.9 seconds, sliding instead of jumping. */ const ANIMATION_DELAY_MS = 80;
 let fontsReady = false;
@@ -716,26 +717,34 @@ export async function renderRankCard(input) {
     ensureFonts(canvasModule);
     const m = input.variant === 'profile' ? PROFILE_METRICS : LEVEL_METRICS;
     const art = await loadCardArt(canvasModule, input, m);
-    const { GIFEncoder, quantize, applyPalette } = gifApi();
-    const encoder = GIFEncoder();
-    // Only the bar moves, so the card is painted once and copied into each frame. A weak
-    // host renders eight frames this way in the time it used to spend on two.
+    const { quantize, applyPalette } = gifApi();
+    // Only the bar moves, so the card is painted once and only the bar strip is re-encoded
+    // afterwards: a full-frame encode per step is what made weak hosts crawl.
     const base = canvasModule.createCanvas(m.width, m.height);
     paintCard(base.getContext('2d'), input, art, m, {
         skipBar: true
     });
     const canvas = canvasModule.createCanvas(m.width, m.height);
     const ctx = canvas.getContext('2d');
+    ctx.drawImage(base, 0, 0);
+    const strip = {
+        left: Math.max(0, m.bar.x - BAR_PADDING),
+        top: Math.max(0, m.bar.y - BAR_PADDING),
+        width: Math.min(m.width, m.bar.w + BAR_PADDING * 2),
+        height: Math.min(m.height, m.bar.h + BAR_PADDING * 2)
+    };
+    const frames = [];
     let palette = null;
     for(let frame = 0; frame < ANIMATION_FRAMES; frame += 1){
-        ctx.clearRect(0, 0, m.width, m.height);
-        ctx.drawImage(base, 0, 0);
+        if (frame > 0) {
+            ctx.drawImage(base, strip.left, strip.top, strip.width, strip.height, strip.left, strip.top, strip.width, strip.height);
+        }
         paintBarBlock(ctx, {
             ...input,
             barPhase: frame * 360 / ANIMATION_FRAMES
         }, m);
-        const { data } = ctx.getImageData(0, 0, m.width, m.height);
-        if (!palette) {
+        if (frame === 0) {
+            const { data } = ctx.getImageData(0, 0, m.width, m.height);
             // A median cut spends its colours where the pixels are, and the bar is a sliver of the
             // frame, so the rainbow gets a fixed share of the table instead of whatever is left.
             palette = [
@@ -744,15 +753,43 @@ export async function renderRankCard(input) {
                 }),
                 ...rainbowRamp()
             ];
+            dither(data, m.width, {
+                left: m.bar.x,
+                top: m.bar.y,
+                width: m.bar.w,
+                height: m.bar.h
+            });
+            frames.push({
+                indices: applyPalette(data, palette, 'rgb565'),
+                left: 0,
+                top: 0,
+                width: m.width,
+                height: m.height,
+                delayMs: ANIMATION_DELAY_MS
+            });
+            continue;
         }
-        ditherBar(data, m.width, m.bar);
-        encoder.writeFrame(applyPalette(data, palette, 'rgb565'), m.width, m.height, {
-            palette,
-            delay: ANIMATION_DELAY_MS
+        const { data } = ctx.getImageData(strip.left, strip.top, strip.width, strip.height);
+        // Dither the same box as the first frame, or the padding around the bar would gain
+        // grain in later frames and shimmer against a still background.
+        dither(data, strip.width, {
+            left: m.bar.x - strip.left,
+            top: m.bar.y - strip.top,
+            width: m.bar.w,
+            height: m.bar.h
+        }, m.bar.x, m.bar.y);
+        frames.push({
+            indices: applyPalette(data, palette, 'rgb565'),
+            ...strip,
+            delayMs: ANIMATION_DELAY_MS
         });
     }
-    encoder.finish();
-    return Buffer.from(encoder.bytes());
+    return encodeGif({
+        width: m.width,
+        height: m.height,
+        palette: palette,
+        frames
+    });
 }
 /** Crop art to the card ratio so `/background` images never stretch. */ export async function normalizeBackground(buffer, width = 1600, height) {
     const canvasModule = await loadCanvas();

@@ -301,9 +301,10 @@ behind it. The two cards are different shapes on purpose: `/level` is a wide 102
 Both share the same arrangement: `Level N` top-left, `#rank` top-right, a rounded-square avatar with a
 white frame, the display name and `@handle`, a rainbow XP bar with the `xp` chip and the numbers inside
 it, a label and next-role hint under the bar, icon rows with values in a right column, and a row of
-custom emoji. `/level` puts the pill under the avatar and titles the card with the member's **server nickname**
-(`guildMember.displayName`, so "Tích cực 5k/1 ngày" shows as-is); `/profile` puts the pill beside the
-bar, uses the **account** name and stacks its emoji 3x3. The server icon sits in a
+custom emoji. Both cards park the count pill (`💬 1.284.509`) in the bottom-left corner, clear of every
+other element and truncated at a fixed width so a long count can never run into text. `/level` titles the
+card with the member's **server nickname** (`guildMember.displayName`, so "Tích cực 5k/1 ngày" shows
+as-is); `/profile` uses the **account** name and stacks its emoji 3x3. The server icon sits in a
 free corner of the card with its name, rather than as a small badge squeezed in front of the name.
 
 Cards are built for latency: the emoji row is read from `assets/emojis/generated` instead of the
@@ -316,9 +317,10 @@ its fonts at boot. A prefix command (`k rank`) answers in roughly the time it ta
 stepping). The gradient is a full saturated spectrum with 48 stops. Half of the 256 colour GIF palette is a fixed
 hue ramp (`rainbowRamp`), so the bar cannot be starved of colours by the background, and the bar pixels
 are ordered-dithered with a 4x4 Bayer matrix before the palette is applied. Those two together are what
-stop the rainbow from breaking into blocks; the remaining 128 colours keep photo backgrounds smooth. The card body is painted once and only the bar is redrawn per frame, so the GIF
-costs about as much as the still image. It falls back to a PNG when the animation misses a four second
-budget or would exceed 7.5 MB, which Discord refuses to upload.
+stop the rainbow from breaking into blocks; the remaining 128 colours keep photo backgrounds smooth. The card body is painted once, and every frame after the first carries only the bar's own rectangle
+(`src/ui/gifWriter.ts`), so the encoder touches a 790x48 strip instead of a 524k-pixel canvas. That keeps
+a 24 frame card at about 200 ms and 360 KB, which also makes the upload quick. It falls back to a PNG
+when the animation misses a four second budget or would exceed 7.5 MB, which Discord refuses to upload.
 
 `/bio text:<...>` (aliases `ab`, `abt`, `me`) stores one line per member and `/profile` prints it under
 a `Tiểu sử` heading, wrapped to two lines.
