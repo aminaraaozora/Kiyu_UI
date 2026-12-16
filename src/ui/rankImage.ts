@@ -162,9 +162,9 @@ function rainbowRamp(): number[][] {
   return ramp;
 }
 
-const ANIMATION_FRAMES = 16;
-/** Sixteen steps of 22.5 degrees: a full hue cycle takes about four seconds without stepping. */
-const ANIMATION_DELAY_MS = 260;
+const ANIMATION_FRAMES = 24;
+/** 15 degrees per step at 80 ms: a full hue cycle in 1.9 seconds, sliding instead of jumping. */
+const ANIMATION_DELAY_MS = 80;
 
 let fontsReady = false;
 

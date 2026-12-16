@@ -312,8 +312,8 @@ independent fetches in `/level` and `/profile` run through one `Promise.all`, an
 its fonts at boot. A prefix command (`k rank`) answers in roughly the time it takes to draw the card.
 
 `/level` and `/profile` always return a looping GIF whose rainbow bar travels (`renderRankAnimation`,
-16 frames, 260 ms each — a slow four second sweep, 22.5 degrees of hue per step so the colours glide
-instead of stepping). The gradient is a full saturated spectrum with 48 stops. Half of the 256 colour GIF palette is a fixed
+24 frames, 80 ms each — a 1.9 second sweep, 15 degrees of hue per step so the colours glide instead of
+stepping). The gradient is a full saturated spectrum with 48 stops. Half of the 256 colour GIF palette is a fixed
 hue ramp (`rainbowRamp`), so the bar cannot be starved of colours by the background, and the bar pixels
 are ordered-dithered with a 4x4 Bayer matrix before the palette is applied. Those two together are what
 stop the rainbow from breaking into blocks; the remaining 128 colours keep photo backgrounds smooth. The card body is painted once and only the bar is redrawn per frame, so the GIF
