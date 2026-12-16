@@ -7,6 +7,7 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
+  { hash: '96fbc49', date: '2026-12-15', vi: "cau vong bao hoa, khong con bi chia khoi mau", en: "saturated rainbow without colour blocks" },
   { hash: '79ac039', date: '2026-12-15', vi: "thanh cau vong chay cham va muot hon", en: "slower, smoother rainbow sweep" },
   { hash: '4f7621a', date: '2026-12-15', vi: "gif nhanh gap 2 lan, va co the ep day lai toan bo slash command", en: "paint the card once per gif, not once per frame" },
   { hash: '3989bf5', date: '2026-12-15', vi: "card luon la gif cau vong, them alias cho moi lenh", en: "rainbow GIF by default, two aliases per command" },
@@ -21,5 +22,4 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   { hash: '55c58e4', date: '2026-12-14', vi: "bỏ markup emoji trên card, sửa lưu nền, cho đính kèm file", en: "strip emoji markup, keep backgrounds readable, accept file uploads" },
   { hash: '89cd44a', date: '2026-12-14', vi: "card kiểu Tatsu, level có fan, profile 1 ảnh phẳng", en: "Tatsu-style cards, level fanned and profile flat" },
   { hash: '51c72aa', date: '2026-12-14', vi: "card xoay fan-out, nền ảnh 16:9 tự chọn, emoji dạng ảnh", en: "fanned card art with custom 16:9 backgrounds and image emoji" },
-  { hash: 'b6b8b8b', date: '2026-12-14', vi: "cho git log chạy được khi panel chạy dưới user khác", en: "let git log run on panel checkouts owned by another user" },
 ];

@@ -41,6 +41,47 @@ const FONT_DIR = resolve(process.cwd(), 'assets', 'fonts');
  */ const FONT_FAMILY = '"Kiyu Pixel", "Be Vietnam Pro", "Kiyu Emoji"';
 const PIXEL_FONT = 'Kiyu Pixel';
 const EMOJI_FONT = 'Kiyu Emoji';
+/** Half the table is a pure hue ramp, which is what keeps the bar from stepping. */ const RAINBOW_COLORS = 128;
+/** Evenly spaced hues at the bar's saturation and lightness, as `[r, g, b]` triples. */ function rainbowRamp() {
+    const ramp = [];
+    for(let i = 0; i < RAINBOW_COLORS; i += 1){
+        const h = i * 360 / RAINBOW_COLORS;
+        const c = 1 - Math.abs(2 * BAR_LIGHTNESS - 1);
+        const x = c * (1 - Math.abs(h / 60 % 2 - 1));
+        const [r, g, b] = h < 60 ? [
+            c,
+            x,
+            0
+        ] : h < 120 ? [
+            x,
+            c,
+            0
+        ] : h < 180 ? [
+            0,
+            c,
+            x
+        ] : h < 240 ? [
+            0,
+            x,
+            c
+        ] : h < 300 ? [
+            x,
+            0,
+            c
+        ] : [
+            c,
+            0,
+            x
+        ];
+        const m = BAR_LIGHTNESS - c / 2;
+        ramp.push([
+            Math.round((r + m) * 255),
+            Math.round((g + m) * 255),
+            Math.round((b + m) * 255)
+        ]);
+    }
+    return ramp;
+}
 const ANIMATION_FRAMES = 16;
 /** Sixteen steps of 22.5 degrees: a full hue cycle takes about four seconds without stepping. */ const ANIMATION_DELAY_MS = 260;
 let fontsReady = false;
@@ -198,6 +239,8 @@ function drawPill(ctx, x, y, text, height = 40) {
     if (!Number.isFinite(dw) || !Number.isFinite(dh) || dw <= 0 || dh <= 0) return;
     ctx.drawImage(image, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
 }
+const BAR_SATURATION = 1;
+const BAR_LIGHTNESS = 0.58;
 /** Rainbow XP bar: the hue offset is what makes the animation travel. */ function drawBar(ctx, x, y, w, h, ratio, phase) {
     fillRounded(ctx, x, y, w, h, h / 2, 'rgba(255, 255, 255, 0.2)');
     const filled = Math.max(h, w * Math.min(1, Math.max(0, ratio)));
@@ -207,8 +250,8 @@ function drawPill(ctx, x, y, text, height = 40) {
     // One full spectrum across the whole track, so the fill reveals it rather than squashing
     // it, and 24 stops keep the interpolation smooth instead of six hard blocks.
     const gradient = ctx.createLinearGradient(x, y, x + w, y);
-    for(let i = 0; i <= 24; i += 1){
-        gradient.addColorStop(i / 24, `hsl(${(phase + i * 360 / 24) % 360}, 100%, 58%)`);
+    for(let i = 0; i <= 48; i += 1){
+        gradient.addColorStop(i / 48, `hsl(${(phase + i * 360 / 48) % 360}, ${BAR_SATURATION * 100}%, ${BAR_LIGHTNESS * 100}%)`);
     }
     ctx.fillStyle = gradient;
     ctx.fillRect(x, y, filled, h);
@@ -647,15 +690,14 @@ export async function renderRankCard(input) {
         }, m);
         const { data } = ctx.getImageData(0, 0, m.width, m.height);
         if (!palette) {
-            // The rainbow is a small part of the frame but the part that must not band, so feed
-            // the bar to the median cut several times over and let it win the palette budget.
-            const bar = ctx.getImageData(m.bar.x, m.bar.y, m.bar.w, m.bar.h).data;
-            const sample = new Uint8ClampedArray(data.length + bar.length * 6);
-            sample.set(data, 0);
-            for(let copy = 0; copy < 6; copy += 1)sample.set(bar, data.length + copy * bar.length);
-            palette = quantize(sample, 256, {
-                format: 'rgb565'
-            });
+            // A median cut spends its colours where the pixels are, and the bar is a sliver of the
+            // frame, so the rainbow gets a fixed share of the table instead of whatever is left.
+            palette = [
+                ...quantize(data, 256 - RAINBOW_COLORS, {
+                    format: 'rgb565'
+                }),
+                ...rainbowRamp()
+            ];
         }
         encoder.writeFrame(applyPalette(data, palette, 'rgb565'), m.width, m.height, {
             palette,
