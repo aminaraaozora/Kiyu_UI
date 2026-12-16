@@ -7,7 +7,7 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
-  { hash: 'e01a39c', date: '2026-12-16', vi: "pill dang icon + so, va GIF nhe hon nhieu", en: "encode only the bar strip after the first frame" },
+  { hash: 'b798ff9', date: '2026-12-16', vi: "pill dang icon + so, va GIF nhe hon nhieu", en: "encode only the bar strip after the first frame" },
   { hash: '4f56c2a', date: '2026-12-16', vi: "dua so tin nhan xuong goc trai duoi", en: "park the message-count chip in the bottom-left corner" },
   { hash: 'c173a1a', date: '2026-12-16', vi: "thanh cau vong chay nhanh hon va min hon", en: "faster, finer rainbow sweep" },
   { hash: '077f5a8', date: '2026-12-16', vi: "them dithering 4x4 cho thanh rainbow", en: "dither the bar into the hue ramp" },

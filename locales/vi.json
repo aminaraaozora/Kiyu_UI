@@ -74,6 +74,8 @@
   "card.kcoin": "Kcoin",
   "card.kcoinValue": "{amount} kcoin",
   "card.roles": "Vai trò",
+  "card.viewingLevel": "Đang xem thẻ cấp độ",
+  "card.viewingProfile": "Đang xem hồ sơ",
   "card.wagered": "cược {amount} kcoin",
   "common.cancel": "Huỷ",
   "common.confirm": "Xác nhận",

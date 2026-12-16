@@ -31,10 +31,10 @@ function member() {
 describe('/profile', () => {
   it('answers with a card instead of throwing', async () => {
     const command = (await import('../../src/commands/economy/profile.js')).default;
-    const edited: unknown[] = [];
+    const edited: { content?: string }[] = [];
     const interaction = {
       deferReply: async () => undefined,
-      editReply: async (payload: unknown) => {
+      editReply: async (payload: { content?: string }) => {
         edited.push(payload);
       },
       guildId: 'g1',
@@ -57,7 +57,7 @@ describe('/profile', () => {
 
     await command.execute(interaction as never);
 
-    expect(edited).toHaveLength(1);
-    expect(JSON.stringify(edited[0])).not.toContain('"embeds"');
+    expect(edited[0]?.content).toContain('Đang xem hồ sơ');
+    expect(JSON.stringify(edited.at(-1))).not.toContain('"embeds"');
   });
 });

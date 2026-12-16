@@ -42,7 +42,7 @@ describe('/level without canvas', () => {
       options: { getUser: () => null, getMember: () => null, getBoolean: () => null },
     } as never);
 
-    expect(edited[0]?.components).toHaveLength(1);
-    expect(JSON.stringify(edited[0])).toContain('lvl 19');
+    expect(edited.at(-1)?.components).toHaveLength(1);
+    expect(JSON.stringify(edited.at(-1))).toContain('lvl 19');
   });
 });

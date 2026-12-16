@@ -18,13 +18,13 @@ vi.mock('../../src/db/repositories/guildConfigRepo.js', () => ({
 }));
 
 function fakeInteraction() {
-  const edited: { files?: unknown[]; components?: unknown[] }[] = [];
+  const edited: { content?: string; files?: unknown[]; components?: unknown[] }[] = [];
   const role = (id: string, position: number) => ({ id, position, name: id });
   return {
     edited,
     interaction: {
       deferReply: async () => undefined,
-      editReply: async (payload: { files?: unknown[]; components?: unknown[] }) => {
+      editReply: async (payload: { content?: string; files?: unknown[]; components?: unknown[] }) => {
         edited.push(payload);
       },
       guildId: 'g1',
@@ -51,7 +51,11 @@ describe('/level', () => {
     const { interaction, edited } = fakeInteraction();
     await command.execute(interaction as never);
 
-    const payload = edited[0];
+    // The header goes out first so the member is answered before the card is drawn.
+    expect(edited[0]?.content).toContain('Đang xem thẻ cấp độ');
+    expect(edited[0]?.files).toBeUndefined();
+
+    const payload = edited.at(-1);
     expect(payload?.files).toHaveLength(1);
     expect(payload?.components).toBeUndefined();
     expect(JSON.stringify(payload)).not.toContain('"embeds"');

@@ -74,6 +74,8 @@
   "card.kcoin": "Kcoin",
   "card.kcoinValue": "{amount} kcoin",
   "card.roles": "Roles",
+  "card.viewingLevel": "Viewing level card",
+  "card.viewingProfile": "Viewing profile card",
   "card.wagered": "wagered {amount} kcoin",
   "common.cancel": "Cancel",
   "common.confirm": "Confirm",

@@ -310,7 +310,11 @@ free corner of the card with its name, rather than as a small badge squeezed in 
 Cards are built for latency: the emoji row is read from `assets/emojis/generated` instead of the
 Discord CDN, avatars and guild icons are cached for ten minutes with in-flight de-duplication, the
 independent fetches in `/level` and `/profile` run through one `Promise.all`, and the renderer warms
-its fonts at boot. A prefix command (`k rank`) answers in roughly the time it takes to draw the card.
+its fonts at boot.
+
+Feedback comes before pixels: `k rank` / `k profile` post their header line (`> **Đang xem thẻ cấp độ • [**
+name **]** **•** `LV 12``) as soon as the stats are in, then edit that same message to attach the card,
+so the drawing and the upload happen behind an answer the member already sees.
 
 `/level` and `/profile` always return a looping GIF whose rainbow bar travels (`renderRankAnimation`,
 24 frames, 80 ms each — a 1.9 second sweep, 15 degrees of hue per step so the colours glide instead of

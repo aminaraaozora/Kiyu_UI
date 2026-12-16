@@ -3,6 +3,7 @@ import { rankInfo } from '../../services/leveling/levelingService.js';
 import { levelCard } from '../../ui/cards.js';
 import { fetchAvatarBuffer, renderRankAttachment } from '../../ui/rankImage.js';
 import { resolveSlots } from '../../ui/emojiSlots.js';
+import { viewingLine } from '../../ui/viewingLine.js';
 import { getConfig } from '../../db/repositories/guildConfigRepo.js';
 import { getCardBackground } from '../../db/repositories/cardBackgroundRepo.js';
 import { timeAgo } from '../../ui/timeAgo.js';
@@ -44,7 +45,10 @@ export default {
             bannerUrl ? fetchAvatarBuffer(bannerUrl) : Promise.resolve(null)
         ]);
         const badges = await resolveSlots(config.emojiSlots);
-        const attachment = await renderRankAttachment({
+        const header = viewingLine(locale, 'level', target.displayName, info.level);
+        // Draw while the header travels: the member sees an answer at once, and the render
+        // overlaps the round trip instead of following it.
+        const rendering = renderRankAttachment({
             // Server nickname, not the guild name: "Tich cuc 5k/1 ngay" style.
             displayName: guildMember?.displayName ?? target.displayName,
             handle: target.username,
@@ -85,6 +89,13 @@ export default {
             variant: 'level',
             badges
         });
+        await interaction.editReply({
+            content: header,
+            allowedMentions: {
+                parse: []
+            }
+        });
+        const attachment = await rendering;
         if (!attachment) {
             await interaction.editReply(levelCard({
                 locale,
@@ -98,6 +109,7 @@ export default {
             return;
         }
         await interaction.editReply({
+            content: header,
             files: [
                 attachment
             ]
