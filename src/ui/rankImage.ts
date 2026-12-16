@@ -109,8 +109,33 @@ const FONT_DIR = resolve(process.cwd(), 'assets', 'fonts');
 const FONT_FAMILY = '"Kiyu Pixel", "Be Vietnam Pro", "Kiyu Emoji"';
 const PIXEL_FONT = 'Kiyu Pixel';
 const EMOJI_FONT = 'Kiyu Emoji';
-/** Half the table is a pure hue ramp, which is what keeps the bar from stepping. */
+/** Most of the table is a pure hue ramp, which is what keeps the bar from stepping. */
 const RAINBOW_COLORS = 128;
+
+/** Bayer 4x4, normalised to -0.5..0.5, used to dither the bar into the hue ramp. */
+const BAYER = [
+  [0, 8, 2, 10],
+  [12, 4, 14, 6],
+  [3, 11, 1, 9],
+  [15, 7, 13, 5],
+].map((row) => row.map((value) => (value + 0.5) / 16 - 0.5));
+
+/**
+ * Ordered dithering on the bar only: neighbouring pixels pick slightly different ramp
+ * entries, so the eye averages the leftover hue step away instead of seeing a band.
+ */
+function ditherBar(data: Uint8ClampedArray, width: number, bar: { x: number; y: number; w: number; h: number }): void {
+  const amplitude = 9;
+  for (let y = bar.y; y < bar.y + bar.h; y += 1) {
+    for (let x = bar.x; x < bar.x + bar.w; x += 1) {
+      const offset = BAYER[y % 4]![x % 4]! * amplitude;
+      const at = (y * width + x) * 4;
+      for (let channel = 0; channel < 3; channel += 1) {
+        data[at + channel] = Math.max(0, Math.min(255, (data[at + channel] ?? 0) + offset));
+      }
+    }
+  }
+}
 
 /** Evenly spaced hues at the bar's saturation and lightness, as `[r, g, b]` triples. */
 function rainbowRamp(): number[][] {
@@ -773,6 +798,7 @@ export async function renderRankAnimation(input: RankImageInput): Promise<Buffer
       // frame, so the rainbow gets a fixed share of the table instead of whatever is left.
       palette = [...quantize(data, 256 - RAINBOW_COLORS, { format: 'rgb565' }), ...rainbowRamp()];
     }
+    ditherBar(data, m.width, m.bar);
     encoder.writeFrame(applyPalette(data, palette, 'rgb565'), m.width, m.height, {
       palette,
       delay: ANIMATION_DELAY_MS,

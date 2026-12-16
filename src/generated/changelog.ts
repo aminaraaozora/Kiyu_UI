@@ -7,6 +7,7 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
+  { hash: 'e26d1de', date: '2026-12-16', vi: "danh han 128 mau cho cau vong, het bi chia khoi", en: "give the rainbow half the gif palette" },
   { hash: '96fbc49', date: '2026-12-15', vi: "cau vong bao hoa, khong con bi chia khoi mau", en: "saturated rainbow without colour blocks" },
   { hash: '79ac039', date: '2026-12-15', vi: "thanh cau vong chay cham va muot hon", en: "slower, smoother rainbow sweep" },
   { hash: '4f7621a', date: '2026-12-15', vi: "gif nhanh gap 2 lan, va co the ep day lai toan bo slash command", en: "paint the card once per gif, not once per frame" },
@@ -21,5 +22,4 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   { hash: '92822f1', date: '2026-12-15', vi: "mỗi lệnh trả về 1 card 16:9, sắp xếp theo Tatsu", en: "one 16:9 card per command, Tatsu arrangement" },
   { hash: '55c58e4', date: '2026-12-14', vi: "bỏ markup emoji trên card, sửa lưu nền, cho đính kèm file", en: "strip emoji markup, keep backgrounds readable, accept file uploads" },
   { hash: '89cd44a', date: '2026-12-14', vi: "card kiểu Tatsu, level có fan, profile 1 ảnh phẳng", en: "Tatsu-style cards, level fanned and profile flat" },
-  { hash: '51c72aa', date: '2026-12-14', vi: "card xoay fan-out, nền ảnh 16:9 tự chọn, emoji dạng ảnh", en: "fanned card art with custom 16:9 backgrounds and image emoji" },
 ];

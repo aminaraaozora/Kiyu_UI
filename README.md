@@ -313,9 +313,10 @@ its fonts at boot. A prefix command (`k rank`) answers in roughly the time it ta
 
 `/level` and `/profile` always return a looping GIF whose rainbow bar travels (`renderRankAnimation`,
 16 frames, 260 ms each — a slow four second sweep, 22.5 degrees of hue per step so the colours glide
-instead of stepping). The gradient is a full saturated spectrum with 48 stops, and half of the 256 colour GIF palette is a
-fixed hue ramp (`rainbowRamp`) so the bar cannot be starved of colours by the background, which is
-what turns a rainbow into stacked blocks. The card body is painted once and only the bar is redrawn per frame, so the GIF
+instead of stepping). The gradient is a full saturated spectrum with 48 stops. Half of the 256 colour GIF palette is a fixed
+hue ramp (`rainbowRamp`), so the bar cannot be starved of colours by the background, and the bar pixels
+are ordered-dithered with a 4x4 Bayer matrix before the palette is applied. Those two together are what
+stop the rainbow from breaking into blocks; the remaining 128 colours keep photo backgrounds smooth. The card body is painted once and only the bar is redrawn per frame, so the GIF
 costs about as much as the still image. It falls back to a PNG when the animation misses a four second
 budget or would exceed 7.5 MB, which Discord refuses to upload.
 
