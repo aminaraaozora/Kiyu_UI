@@ -399,7 +399,8 @@ interface CardMetrics {
   label: { y: number; size: number };
   caption: { size: number; right: number };
   row: { startY: number; gap: number; icon: number; labelSize: number; valueX: number };
-  pillBesideBar: boolean;
+  /** Message-count chip, parked in the bottom-left corner so a long count cannot run into text. */
+  pill: { x: number; y: number; height: number; maxWidth: number };
   emoji: { x: number; y: number; size: number; gap: number; columns: number; align: 'left' | 'right' };
   footer: { x: number; y: number; size: number };
   margin: number;
@@ -420,7 +421,7 @@ const LEVEL_METRICS: CardMetrics = {
   label: { y: 252, size: 18 },
   caption: { size: 16, right: 830 },
   row: { startY: 298, gap: 42, icon: 30, labelSize: 18, valueX: 700 },
-  pillBesideBar: false,
+  pill: { x: 36, y: 424, height: 36, maxWidth: 430 },
   emoji: { x: 0, y: 420, size: 42, gap: 9, columns: 10, align: 'right' },
   footer: { x: 36, y: 486, size: 15 },
   margin: 36,
@@ -440,7 +441,7 @@ const PROFILE_METRICS: CardMetrics = {
   label: { y: 310, size: 18 },
   caption: { size: 15, right: 574 },
   row: { startY: 348, gap: 36, icon: 28, labelSize: 16, valueX: 300 },
-  pillBesideBar: true,
+  pill: { x: 26, y: 500, height: 36, maxWidth: 330 },
   emoji: { x: 396, y: 336, size: 42, gap: 14, columns: 3, align: 'left' },
   footer: { x: 26, y: 584, size: 14 },
   margin: 26,
@@ -561,9 +562,7 @@ function paintCard(
     ctx.fillText(displayName.slice(0, 1).toUpperCase(), avatarX + avatarSize / 2, avatarY + avatarSize / 2 + 4);
   }
 
-  if (!m.pillBesideBar) {
-    drawPill(ctx, avatarX, avatarY + avatarSize + 18, pill, Math.round(avatarSize * 0.32));
-  }
+  if (pill) drawPill(ctx, m.pill.x, m.pill.y, truncate(ctx, pill, m.pill.maxWidth), m.pill.height);
 
   const nameRight = m.width - m.margin;
   ctx.textAlign = 'left';
@@ -578,11 +577,7 @@ function paintCard(
 
   if (!options.skipBar) paintBarBlock(ctx, input, m);
 
-  const { x: barX, y: barY, w: barW, h: barH } = m.bar;
-
-  if (m.pillBesideBar) {
-    drawPill(ctx, barX + barW + 22, barY, pill, barH);
-  }
+  const { x: barX } = m.bar;
 
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';

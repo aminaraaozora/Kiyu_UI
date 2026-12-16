@@ -363,7 +363,12 @@ const LEVEL_METRICS = {
         labelSize: 18,
         valueX: 700
     },
-    pillBesideBar: false,
+    pill: {
+        x: 36,
+        y: 424,
+        height: 36,
+        maxWidth: 430
+    },
     emoji: {
         x: 0,
         y: 420,
@@ -440,7 +445,12 @@ const PROFILE_METRICS = {
         labelSize: 16,
         valueX: 300
     },
-    pillBesideBar: true,
+    pill: {
+        x: 26,
+        y: 500,
+        height: 36,
+        maxWidth: 330
+    },
     emoji: {
         x: 396,
         y: 336,
@@ -538,9 +548,7 @@ function paintCard(ctx, input, art, m, options = {}) {
         ctx.textBaseline = 'middle';
         ctx.fillText(displayName.slice(0, 1).toUpperCase(), avatarX + avatarSize / 2, avatarY + avatarSize / 2 + 4);
     }
-    if (!m.pillBesideBar) {
-        drawPill(ctx, avatarX, avatarY + avatarSize + 18, pill, Math.round(avatarSize * 0.32));
-    }
+    if (pill) drawPill(ctx, m.pill.x, m.pill.y, truncate(ctx, pill, m.pill.maxWidth), m.pill.height);
     const nameRight = m.width - m.margin;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
@@ -551,10 +559,7 @@ function paintCard(ctx, input, art, m, options = {}) {
     ctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
     ctx.fillText(truncate(ctx, `@${handle}`, nameRight - m.name.x - 10), m.name.x, m.handle.y);
     if (!options.skipBar) paintBarBlock(ctx, input, m);
-    const { x: barX, y: barY, w: barW, h: barH } = m.bar;
-    if (m.pillBesideBar) {
-        drawPill(ctx, barX + barW + 22, barY, pill, barH);
-    }
+    const { x: barX } = m.bar;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.font = `400 ${m.label.size}px ${FONT_FAMILY}`;
